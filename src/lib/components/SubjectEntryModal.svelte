@@ -27,15 +27,26 @@
 	});
 
 	const presetSummary = $derived.by(() => {
-		if (!savedSettings || !isCustom) return '★ FINALS';
+		const isConsti1 = subject.id === 'consti1';
+		if (!savedSettings || !isCustom) return isConsti1 ? '★ FINALS + MOCK' : '★ FINALS';
 		const scopeLabel =
 			savedSettings.scopePreset === 'finals'
-				? '★ FINALS'
-				: savedSettings.scopePreset === 'missed'
-					? 'Missed / Review'
-					: savedSettings.scopePreset === 'new'
-						? 'Unanswered'
-						: 'All Topics';
+				? isConsti1
+					? '★ FINALS + MOCK'
+					: '★ FINALS'
+				: isConsti1 && savedSettings.mcqFilter === 'finals_exam'
+					? 'FINALS EXAM'
+					: isConsti1 && savedSettings.mcqFilter === 'finals_actual'
+						? 'Part 1: Actual Finals'
+						: isConsti1 && savedSettings.mcqFilter === 'finals_similar'
+							? 'Part 2: Similar Generated'
+							: isConsti1 && savedSettings.mcqFilter === 'mock_exam'
+								? 'MOCK EXAM'
+								: savedSettings.scopePreset === 'missed'
+									? 'Missed / Review'
+									: savedSettings.scopePreset === 'new'
+										? 'Unanswered'
+										: 'All Topics';
 		const modeLabel = savedSettings.mode === 'practice' ? 'Practice' : 'Exam';
 		return `${scopeLabel} · ${modeLabel}`;
 	});

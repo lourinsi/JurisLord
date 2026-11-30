@@ -127,7 +127,7 @@ function baseSubtabsForSubject(slug: string): SubtabItem[] {
 		case 'consti1':
 			return [
 				{ id: 'read', path: 'read', label: 'Study guide', desc: '1987 Constitution full guide' },
-				{ id: 'exam', path: 'exam', label: '★ Mock exam', desc: 'Timed mock exam & self-grading', star: true },
+				{ id: 'exam', path: 'exam', label: '★ Mock exam', desc: 'Timed mock exam (Finals + Mock weighted pool)', star: true },
 				{ id: 'practice', path: 'practice', label: 'MCQs', desc: 'Multiple choice & timed practice' },
 				{ id: 'focus', path: 'focus', label: 'Exam focus', desc: '15 most likely questions & ★ cases' },
 				{ id: 'problems', path: 'problems', label: 'ALAC problems', desc: '112 case drills & twin problems (0–5 rubric)' },

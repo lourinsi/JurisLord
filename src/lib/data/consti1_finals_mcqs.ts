@@ -1,17 +1,17 @@
 import type { McqQuestion, ModuleTopic } from '$lib/types';
 
 export const constiFinalsTopic: ModuleTopic = {
-	id: 'finals',
-	name: 'FINALS',
-	eyebrow: 'COMPREHENSIVE MASTER DRILL · 296 ITEMS',
-	desc: '296 multiple-choice and true-or-false questions based on Justice Isagani A. Cruz’s Philippine Political Law, the 1987 Philippine Constitution, and Supreme Court jurisprudence.'
+	id: 'mock_exam',
+	name: 'MOCK EXAM',
+	eyebrow: 'COMPREHENSIVE MOCK EXAM · 296 ITEMS',
+	desc: '296 multiple-choice and true-or-false mock exam questions based on Justice Isagani A. Cruz’s Philippine Political Law, the 1987 Philippine Constitution, and Supreme Court jurisprudence.'
 };
 
 export const constiFinalsCasesTopic: ModuleTopic = {
 	id: 'finals_cases',
 	name: 'CASES',
-	eyebrow: 'FINALS · CASES · 90 ITEMS',
-	desc: '90 landmark Supreme Court case questions (Chapters 12–19) — also included in the FINALS filter.'
+	eyebrow: 'MOCK EXAM · CASES · 90 ITEMS',
+	desc: '90 landmark Supreme Court case questions (Chapters 12–19) — also included in the MOCK EXAM filter.'
 };
 
 export const constiFinalsCasesWatchFor = `<strong>Watch for: paired cases that flip or qualify each other (Q121–Q210).</strong>
@@ -30,23 +30,23 @@ export const constiFinalsWatchFor = `<strong>Watch for: combination choices (A�
   <li><strong>Part 5 (Jurisprudence Master Drill — Ch. 12–19, Q121–Q210):</strong> Watch paired cases that flip or qualify each other — <em>Kilosbayan v. Guingona</em> (relaxed standing) vs. <em>Kilosbayan v. Morato</em> (strict standing); <em>Perfecto v. Meer / Endencia</em> vs. <em>Nitafan v. CIR</em> (judicial income tax); <em>Lanot</em> vs. <em>Penera</em> (campaign period start); <em>Borromeo / Mahawan</em> (minute resolutions) vs. <em>Yao</em> (void decisions); and <em>League of Cities v. COMELEC</em> (2011 final resolution upholding the 16 cityhood laws).</li>
 </ul>`;
 
-const P1 = 'FINALS — Part 1: The Judicial Department (Ch. 12)';
-const P2 = 'FINALS — Part 2: The Constitutional Commissions (Ch. 13–16)';
-const P3 = 'FINALS — Part 3: Accountability, Amendments & Elections (Ch. 17–19)';
-const P4 = 'FINALS — Part 4: General Principles to Powers of the President (Ch. 1–11)';
-const P6_1 = 'FINALS — Supplemental I: Judicial Department & Supreme Court';
-const P6_2 = 'FINALS — Supplemental II: Constitutional Commissions (Structure & Procedure)';
-const P6_3 = 'FINALS — Supplemental III: CSC, COA, COMELEC, Certiorari & OSG';
-const P6_4 = 'FINALS — Supplemental IV: Accountability, Impeachment & Ombudsman';
-const P6_5 = 'FINALS — Supplemental V: Delegation, Congress, Electoral Tribunals, Martial Law & LGUs';
-const P_BODIES = 'FINALS — Independent, Continuing & Staggered Bodies';
-const P5_12 = 'CASES (FINALS) — Ch. 12: Judicial Department';
-const P5_13 = 'CASES (FINALS) — Ch. 13: Constitutional Commissions & CSC';
-const P5_14 = 'CASES (FINALS) — Ch. 14: Commission on Elections';
-const P5_15 = 'CASES (FINALS) — Ch. 15: Commission on Audit';
-const P5_16 = 'CASES (FINALS) — Ch. 16/17: Accountability of Public Officers';
-const P5_17 = 'CASES (FINALS) — Ch. 17/18: Amendment or Revision';
-const P5_18 = 'CASES (FINALS) — Ch. 18/19: National Economy, Citizenship & Elections';
+const P1 = 'MOCK EXAM — Part 1: The Judicial Department (Ch. 12)';
+const P2 = 'MOCK EXAM — Part 2: The Constitutional Commissions (Ch. 13–16)';
+const P3 = 'MOCK EXAM — Part 3: Accountability, Amendments & Elections (Ch. 17–19)';
+const P4 = 'MOCK EXAM — Part 4: General Principles to Powers of the President (Ch. 1–11)';
+const P6_1 = 'MOCK EXAM — Supplemental I: Judicial Department & Supreme Court';
+const P6_2 = 'MOCK EXAM — Supplemental II: Constitutional Commissions (Structure & Procedure)';
+const P6_3 = 'MOCK EXAM — Supplemental III: CSC, COA, COMELEC, Certiorari & OSG';
+const P6_4 = 'MOCK EXAM — Supplemental IV: Accountability, Impeachment & Ombudsman';
+const P6_5 = 'MOCK EXAM — Supplemental V: Delegation, Congress, Electoral Tribunals, Martial Law & LGUs';
+const P_BODIES = 'MOCK EXAM — Independent, Continuing & Staggered Bodies';
+const P5_12 = 'CASES (MOCK EXAM) — Ch. 12: Judicial Department';
+const P5_13 = 'CASES (MOCK EXAM) — Ch. 13: Constitutional Commissions & CSC';
+const P5_14 = 'CASES (MOCK EXAM) — Ch. 14: Commission on Elections';
+const P5_15 = 'CASES (MOCK EXAM) — Ch. 15: Commission on Audit';
+const P5_16 = 'CASES (MOCK EXAM) — Ch. 16/17: Accountability of Public Officers';
+const P5_17 = 'CASES (MOCK EXAM) — Ch. 17/18: Amendment or Revision';
+const P5_18 = 'CASES (MOCK EXAM) — Ch. 18/19: National Economy, Citizenship & Elections';
 
 const BODY_OPTIONS = [
 	'Independent only',
@@ -94,7 +94,7 @@ function makeBodyMcq(spec: {
 	});
 	return {
 		id: spec.id,
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P_BODIES,
 		tag: 'bodies',
 		question: spec.question,
@@ -113,7 +113,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	// =========================================================================
 	{
 		id: 'consti1:finals:1',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'memorization',
 		question:
@@ -144,7 +144,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:2',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'memorization',
 		question:
@@ -176,7 +176,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:3',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'memorization',
 		question: 'Under Article VIII, Section 4(1), any vacancy in the Supreme Court must be filled by the President within:',
@@ -206,7 +206,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:4',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'requisites',
 		question:
@@ -238,7 +238,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:5',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'requisites',
 		question:
@@ -269,7 +269,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:6',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'requisites',
 		question: 'Under Article VIII, Section 7(3), a Member of the Judiciary must be a person of proven:',
@@ -299,7 +299,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:7',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'memorization',
 		question: 'Under Article VIII, Section 8(1), which public officials serve as ex officio members of the Judicial and Bar Council?',
@@ -329,7 +329,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:8',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'memorization',
 		question: 'Under Article VIII, Section 8(1), which sectors are represented by regular members on the Judicial and Bar Council?',
@@ -359,7 +359,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:9',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'jurisprudence',
 		question:
@@ -390,7 +390,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:10',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'memorization',
 		question:
@@ -422,7 +422,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:11',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'requisites',
 		question: 'Under Article VIII, Section 5(5), what limitations govern the procedural rule-making power of the Supreme Court?',
@@ -452,7 +452,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:12',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'exceptions',
 		question: 'Under Article VIII, Section 6 and Section 11, the administrative supervision and discipline of lower court judges:',
@@ -482,7 +482,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:13',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'memorization',
 		question:
@@ -514,7 +514,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:14',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'jurisprudence',
 		question:
@@ -545,7 +545,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:15',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'memorization',
 		question:
@@ -577,7 +577,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:16',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'requisites',
 		question: 'Under Article VIII, Section 4(2), the Supreme Court MUST hear and decide a case En Banc when it involves:',
@@ -607,7 +607,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:17',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'exceptions',
 		question: 'Under Article VIII, Section 4(3), a legal doctrine or principle of law laid down by the Supreme Court:',
@@ -637,7 +637,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:18',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'memorization',
 		question: 'Under Article VIII, Section 5(1), the Supreme Court exercises original jurisdiction over:',
@@ -667,7 +667,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:19',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'requisites',
 		question: 'Under Article VIII, Section 14, what requirements are constitutionally mandated for judicial decisions and resolutions?',
@@ -697,7 +697,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:20',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'exceptions',
 		question: 'Under Article VIII, Section 12, what is the rule regarding the designation of judges to non-judicial agencies?',
@@ -727,7 +727,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:21',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'memorization',
 		question:
@@ -745,7 +745,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:22',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'exceptions',
 		question:
@@ -763,7 +763,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:23',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'exceptions',
 		question:
@@ -781,7 +781,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:24',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'exceptions',
 		question:
@@ -799,7 +799,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:25',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P1,
 		tag: 'jurisprudence',
 		question:
@@ -821,7 +821,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	// =========================================================================
 	{
 		id: 'consti1:finals:26',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question:
@@ -853,7 +853,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:27',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'exceptions',
 		question: 'Under Article IX-A, Section 2, no member of a Constitutional Commission shall, during his tenure:',
@@ -883,7 +883,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:28',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question:
@@ -915,7 +915,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:29',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question:
@@ -946,7 +946,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:30',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'jurisprudence',
 		question: 'Under Gaminde v. Commission on Audit (2000), how are the staggered terms of members of the Constitutional Commissions reckoned?',
@@ -976,7 +976,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:31',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'jurisprudence',
 		question: 'Under Brillantes v. Yorac (1990), can the President appoint an Associate Commissioner of the COMELEC as "Acting Chairman"?',
@@ -1006,7 +1006,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:32',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'requisites',
 		question:
@@ -1038,7 +1038,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:33',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question: 'Under Article IX-B, Section 2(1), the Civil Service embraces:',
@@ -1068,7 +1068,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:34',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'exceptions',
 		question:
@@ -1099,7 +1099,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:35',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'jurisprudence',
 		question:
@@ -1130,7 +1130,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:36',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'jurisprudence',
 		question:
@@ -1161,7 +1161,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:37',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'exceptions',
 		question: 'Under Article IX-B, Section 2(4), no officer or employee in the civil service shall engage, directly or indirectly, in:',
@@ -1191,7 +1191,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:38',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'requisites',
 		question:
@@ -1223,7 +1223,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:39',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'requisites',
 		question:
@@ -1254,7 +1254,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:40',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'jurisprudence',
 		question:
@@ -1285,7 +1285,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:41',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question:
@@ -1317,7 +1317,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:42',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'requisites',
 		question:
@@ -1349,7 +1349,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:43',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question:
@@ -1380,7 +1380,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:44',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question:
@@ -1411,7 +1411,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:45',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'jurisprudence',
 		question:
@@ -1442,7 +1442,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:46',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'exceptions',
 		question: "Under Article IX-D, Section 3, what is the constitutional limitation on legislative power regarding COA's audit jurisdiction?",
@@ -1472,7 +1472,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:47',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'requisites',
 		question: 'Under Article IX-A, Section 6, the rule-making power of each Constitutional Commission allows it to:',
@@ -1502,7 +1502,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:48',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'jurisprudence',
 		question:
@@ -1533,7 +1533,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:49',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question: 'Under Article IX-A, Section 5, the fiscal autonomy of the Constitutional Commissions guarantees that:',
@@ -1563,7 +1563,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:50',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'jurisprudence',
 		question:
@@ -1594,7 +1594,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:51',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question: 'Under Article IX-C, Section 4, the COMELEC may, during the election period, supervise or regulate:',
@@ -1624,7 +1624,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:52',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'jurisprudence',
 		question:
@@ -1655,7 +1655,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:53',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'jurisprudence',
 		question:
@@ -1686,7 +1686,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:54',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'jurisprudence',
 		question:
@@ -1717,7 +1717,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:55',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'exceptions',
 		question:
@@ -1749,7 +1749,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:56',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question:
@@ -1780,7 +1780,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:57',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question: 'Under Article IX-C, Section 10 and election laws, what protection is afforded to candidates and registered political parties?',
@@ -1810,7 +1810,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:58',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question:
@@ -1842,7 +1842,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:59',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'jurisprudence',
 		question:
@@ -1873,7 +1873,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:60',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question: 'Under Article IX-A, Section 3, the salaries of the Chairman and Commissioners of the Constitutional Commissions:',
@@ -1903,7 +1903,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:61',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'exceptions',
 		question: 'Under Article IX-C, Section 5, how does the presidential pardoning power operate with respect to violations of election laws?',
@@ -1933,7 +1933,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:62',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question:
@@ -1965,7 +1965,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:63',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'exceptions',
 		question: 'Under Article IX-C, Section 7, votes cast in favor of political parties are governed by which constitutional rule?',
@@ -1995,7 +1995,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:64',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question: 'Under Article IX-C, Section 8, political parties registered under the party-list system:',
@@ -2025,7 +2025,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:65',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'exceptions',
 		question: 'Under Article IX-D, Section 2(1), where the internal control system of an audited agency is inadequate, the COA:',
@@ -2055,7 +2055,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:66',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question:
@@ -2073,7 +2073,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:67',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question:
@@ -2091,7 +2091,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:68',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'exceptions',
 		question:
@@ -2109,7 +2109,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:69',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'exceptions',
 		question:
@@ -2127,7 +2127,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:70',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'memorization',
 		question:
@@ -2145,7 +2145,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:71',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'requisites',
 		question:
@@ -2163,7 +2163,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:72',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'requisites',
 		question:
@@ -2181,7 +2181,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:73',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'exceptions',
 		question:
@@ -2199,7 +2199,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:74',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'jurisprudence',
 		question:
@@ -2217,7 +2217,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:75',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'requisites',
 		question:
@@ -2239,7 +2239,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	// =========================================================================
 	{
 		id: 'consti1:finals:76',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'memorization',
 		question:
@@ -2271,7 +2271,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:77',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'memorization',
 		question:
@@ -2303,7 +2303,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:78',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'jurisprudence',
 		question:
@@ -2334,7 +2334,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:79',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'jurisprudence',
 		question:
@@ -2365,7 +2365,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:80',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'jurisprudence',
 		question: 'Under Republic v. Sereno (2018), what is the distinction between Impeachment and Quo Warranto?',
@@ -2395,7 +2395,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:81',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'exceptions',
 		question:
@@ -2426,7 +2426,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:82',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'exceptions',
 		question: 'Under Article XI, Section 16, what is the constitutional rule regarding business loans and financial accommodations?',
@@ -2456,7 +2456,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:83',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'memorization',
 		question: 'Under Article XI, Section 17, who is required to declare under oath their Assets, Liabilities, and Net Worth (SALN)?',
@@ -2486,7 +2486,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:84',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'effects',
 		question: 'Under Article XI, Section 18, what is the consequence when a public officer or employee seeks to change citizenship during tenure?',
@@ -2516,7 +2516,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:85',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'jurisprudence',
 		question:
@@ -2547,7 +2547,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:86',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'memorization',
 		question:
@@ -2579,7 +2579,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:87',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'jurisprudence',
 		question:
@@ -2610,7 +2610,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:88',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'jurisprudence',
 		question: 'Under Tolentino v. Commission on Elections (1971), how must proposed constitutional amendments be submitted to the people for ratification?',
@@ -2640,7 +2640,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:89',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'memorization',
 		question:
@@ -2672,7 +2672,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:90',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'requisites',
 		question: 'Under Article V, Section 1, which of the following are constitutional qualifications for the exercise of suffrage?',
@@ -2702,7 +2702,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:91',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'effects',
 		question:
@@ -2720,7 +2720,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:92',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'exceptions',
 		question:
@@ -2738,7 +2738,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:93',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'memorization',
 		question:
@@ -2756,7 +2756,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:94',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'jurisprudence',
 		question:
@@ -2774,7 +2774,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:95',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P3,
 		tag: 'exceptions',
 		question:
@@ -2796,7 +2796,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	// =========================================================================
 	{
 		id: 'consti1:finals:96',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question:
@@ -2827,7 +2827,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:97',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question: 'Under Co Kim Chan v. Valdez Tan Keh (1945), what was the legal status of the Japanese-sponsored government during World War II?',
@@ -2857,7 +2857,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:98',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question:
@@ -2888,7 +2888,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:99',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question:
@@ -2919,7 +2919,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:100',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'requisites',
 		question:
@@ -2951,7 +2951,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:101',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question: 'Under Araneta v. Gatmaitan (1957), why was the Fisheries Act upheld as a valid, complete statute?',
@@ -2981,7 +2981,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:102',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question: 'Under Angara v. Electoral Commission (1936), what is the function of the Supreme Court in the constitutional system of separation of powers?',
@@ -3011,7 +3011,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:103',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question:
@@ -3042,7 +3042,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:104',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question: 'Under Marcos v. Manglapus (1989), what is the scope of Executive Power vested in the President under Article VII, Section 1?',
@@ -3072,7 +3072,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:105',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question:
@@ -3103,7 +3103,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:106',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'memorization',
 		question:
@@ -3135,7 +3135,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:107',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question: 'Under U.S. v. Ang Tang Ho (43 Phil. 1), why was Act No. 2868 delegating price-fixing authority to the Governor-General invalidated?',
@@ -3165,7 +3165,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:108',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question: 'Under Calalang v. Williams (70 Phil. 726), how did the Supreme Court define Social Justice?',
@@ -3195,7 +3195,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:109',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question: 'Under Oposa v. Factoran (224 SCRA 792, 1993), what was the doctrine established regarding environmental rights and legal standing?',
@@ -3225,7 +3225,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:110',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question:
@@ -3257,7 +3257,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:111',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question: 'Under Estrada v. Desierto (2001), what is the extent of presidential immunity from suit after leaving office?',
@@ -3287,7 +3287,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:112',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question:
@@ -3318,7 +3318,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:113',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'memorization',
 		question:
@@ -3350,7 +3350,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:114',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question:
@@ -3381,7 +3381,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:115',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question: 'Under Belgica v. Ochoa (2013), why was the legislative Pork Barrel System (PDAF) declared unconstitutional?',
@@ -3411,7 +3411,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:116',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'exceptions',
 		question:
@@ -3429,7 +3429,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:117',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question:
@@ -3447,7 +3447,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:118',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'exceptions',
 		question:
@@ -3465,7 +3465,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:119',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'memorization',
 		question:
@@ -3483,7 +3483,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:120',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P4,
 		tag: 'jurisprudence',
 		question:
@@ -3507,7 +3507,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	// ---- Section I: Judicial Department & Supreme Court (14 Items) ----
 	{
 		id: 'consti1:finals:211',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_1,
 		tag: 'requisites',
 		question:
@@ -3539,7 +3539,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:212',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_1,
 		tag: 'exceptions',
 		question:
@@ -3557,7 +3557,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:213',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_1,
 		tag: 'memorization',
 		question:
@@ -3575,7 +3575,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:214',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_1,
 		tag: 'memorization',
 		question:
@@ -3606,7 +3606,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:215',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_1,
 		tag: 'memorization',
 		question:
@@ -3637,7 +3637,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:216',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_1,
 		tag: 'exceptions',
 		question:
@@ -3668,7 +3668,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:217',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_1,
 		tag: 'effects',
 		question:
@@ -3686,7 +3686,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:218',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_1,
 		tag: 'effects',
 		question:
@@ -3704,7 +3704,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:219',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_1,
 		tag: 'requisites',
 		question:
@@ -3736,7 +3736,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:220',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_1,
 		tag: 'memorization',
 		question:
@@ -3767,7 +3767,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:221',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_1,
 		tag: 'effects',
 		question:
@@ -3798,7 +3798,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:222',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_1,
 		tag: 'memorization',
 		question:
@@ -3829,7 +3829,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:223',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_1,
 		tag: 'exceptions',
 		question:
@@ -3860,7 +3860,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:224',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_1,
 		tag: 'memorization',
 		question:
@@ -3880,7 +3880,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	// ---- Section II: Constitutional Commissions — Structure, Staggering, Reappointment & Procedure (9 Items) ----
 	{
 		id: 'consti1:finals:225',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_2,
 		tag: 'memorization',
 		question:
@@ -3911,7 +3911,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:226',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_2,
 		tag: 'effects',
 		question:
@@ -3942,7 +3942,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:227',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_2,
 		tag: 'requisites',
 		question:
@@ -3973,7 +3973,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:228',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_2,
 		tag: 'effects',
 		question:
@@ -3991,7 +3991,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:229',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_2,
 		tag: 'exceptions',
 		question:
@@ -4009,7 +4009,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:230',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_2,
 		tag: 'exceptions',
 		question:
@@ -4041,7 +4041,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:231',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_2,
 		tag: 'requisites',
 		question:
@@ -4072,7 +4072,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:232',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_2,
 		tag: 'memorization',
 		question:
@@ -4103,7 +4103,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:233',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_2,
 		tag: 'exceptions',
 		question:
@@ -4137,7 +4137,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	// ---- Section III: CSC, COA, COMELEC, Certiorari & Solicitor General (15 Items) ----
 	{
 		id: 'consti1:finals:234',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'exceptions',
 		question:
@@ -4169,7 +4169,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:235',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'memorization',
 		question:
@@ -4200,7 +4200,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:236',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'exceptions',
 		question:
@@ -4218,7 +4218,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:237',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'memorization',
 		question:
@@ -4249,7 +4249,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:238',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'requisites',
 		question:
@@ -4267,7 +4267,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:239',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'exceptions',
 		question:
@@ -4298,7 +4298,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:240',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'memorization',
 		question:
@@ -4330,7 +4330,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:241',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'memorization',
 		question:
@@ -4361,7 +4361,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:242',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'exceptions',
 		question:
@@ -4379,7 +4379,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:243',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'exceptions',
 		question:
@@ -4397,7 +4397,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:244',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'requisites',
 		question:
@@ -4428,7 +4428,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:245',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'memorization',
 		question:
@@ -4459,7 +4459,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:246',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'exceptions',
 		question:
@@ -4490,7 +4490,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:247',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'requisites',
 		question:
@@ -4521,7 +4521,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:248',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_3,
 		tag: 'memorization',
 		question:
@@ -4554,7 +4554,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	// ---- Section IV: Accountability of Public Officers — Impeachment & Ombudsman (5 Items) ----
 	{
 		id: 'consti1:finals:249',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_4,
 		tag: 'memorization',
 		question:
@@ -4585,7 +4585,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:250',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_4,
 		tag: 'memorization',
 		question:
@@ -4616,7 +4616,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:251',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_4,
 		tag: 'effects',
 		question:
@@ -4647,7 +4647,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:252',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_4,
 		tag: 'memorization',
 		question:
@@ -4665,7 +4665,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:253',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_4,
 		tag: 'effects',
 		question:
@@ -4698,7 +4698,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	// ---- Section V: Delegation of Powers, Congress, Electoral Tribunals, Martial Law & LGUs (12 Items) ----
 	{
 		id: 'consti1:finals:254',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_5,
 		tag: 'requisites',
 		question:
@@ -4716,7 +4716,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:255',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_5,
 		tag: 'effects',
 		question:
@@ -4747,7 +4747,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:256',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_5,
 		tag: 'effects',
 		question:
@@ -4778,7 +4778,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:257',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_5,
 		tag: 'memorization',
 		question:
@@ -4810,7 +4810,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:258',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_5,
 		tag: 'effects',
 		question:
@@ -4841,7 +4841,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:259',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_5,
 		tag: 'requisites',
 		question:
@@ -4873,7 +4873,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:260',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_5,
 		tag: 'effects',
 		question:
@@ -4905,7 +4905,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:261',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_5,
 		tag: 'exceptions',
 		question:
@@ -4936,7 +4936,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:262',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_5,
 		tag: 'effects',
 		question:
@@ -4954,7 +4954,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:263',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_5,
 		tag: 'memorization',
 		question:
@@ -4972,7 +4972,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:264',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_5,
 		tag: 'requisites',
 		question:
@@ -5003,7 +5003,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:265',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_5,
 		tag: 'effects',
 		question:
@@ -5038,7 +5038,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	// =========================================================================
 	{
 		id: 'consti1:finals:266',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P2,
 		tag: 'exceptions',
 		question:
@@ -5069,7 +5069,7 @@ export const constiFinalsMcqs: McqQuestion[] = [
 	},
 	{
 		id: 'consti1:finals:267',
-		topicId: 'finals',
+		topicId: 'mock_exam',
 		topic: P6_2,
 		tag: 'exceptions',
 		question:

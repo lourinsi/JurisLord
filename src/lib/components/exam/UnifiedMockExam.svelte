@@ -47,6 +47,7 @@
 	import {
 		KIND_META,
 		PART_ORDER,
+		baseMcqPoolingWeight,
 		buildSubjectExamBank,
 		computeExamTotals,
 		defaultEssayFreeform,
@@ -262,6 +263,7 @@
 			numFilter = bank.hasFinalsNums ? 'finals' : 'all';
 			if (bank.hasFinalsMcqs && counts.mcq === 0) counts.mcq = Math.min(10, bank.mcqs.filter((q) => q.isFinals).length);
 			if (subject.id === 'consti1') {
+				if (counts.mcq === 0) counts.mcq = Math.min(20, bank.mcqs.filter((q) => q.isFinals).length);
 				counts.essay = 0;
 				counts.enum = 0;
 				counts.term = 0;
@@ -315,6 +317,20 @@
 			counts.req = 0;
 			counts.num = 0;
 		}
+	}
+
+	function applyConstiMcqFilter(target: 'finals_exam' | 'finals_actual' | 'finals_similar' | 'mock_exam') {
+		scopePreset = 'all';
+		mcqFilter = target;
+		counts.essay = 0;
+		counts.enum = 0;
+		counts.term = 0;
+		counts.req = 0;
+		counts.num = 0;
+		if (target === 'finals_exam') counts.mcq = constiFinalsExamCount;
+		else if (target === 'finals_actual') counts.mcq = constiActualCount;
+		else if (target === 'finals_similar') counts.mcq = constiSimilarCount;
+		else counts.mcq = Math.min(20, constiMockExamCount);
 	}
 
 	// ---- Filtered pools ----
@@ -434,7 +450,25 @@
 		).length
 	);
 	const newMcqCount = $derived(bank.mcqs.filter((q) => !userStorage.mcqAttempts[q.id]).length);
+	const isConsti1 = $derived(subject.id === 'consti1');
 	const finalsMcqCount = $derived(bank.mcqs.filter((q) => q.isFinals).length);
+	const constiActualCount = $derived(
+		isConsti1 ? bank.mcqs.filter((q) => q.topicId === 'finals_actual').length : 0
+	);
+	const constiSimilarCount = $derived(
+		isConsti1 ? bank.mcqs.filter((q) => q.topicId === 'finals_similar').length : 0
+	);
+	const constiFinalsExamCount = $derived(constiActualCount + constiSimilarCount);
+	const constiMockExamCount = $derived(
+		isConsti1 ? bank.mcqs.filter((q) => mcqMatchesTopic(q, 'mock_exam')).length : 0
+	);
+	const constiDropdownTopics = $derived(
+		isConsti1
+			? bank.mcqTopics.filter(
+					(t) => !['finals_exam', 'finals_actual', 'finals_similar', 'mock_exam'].includes(t.id)
+				)
+			: bank.mcqTopics
+	);
 	const finalsEssayCount = $derived(bank.essays.filter((e) => e.isFinals).length);
 	const finalsEnumCount = $derived(bank.enums.filter((e) => e.isFinals).length);
 	const finalsTermCount = $derived(bank.terms.filter((t) => t.isFinals).length);
@@ -551,10 +585,16 @@
 
 	function buildLabel(): string {
 		const bits: string[] = [];
-		if (scopePreset === 'finals') bits.push('★ FINALS');
+		if (scopePreset === 'finals') bits.push(isConsti1 ? '★ FINALS + MOCK' : '★ FINALS');
 		else if (mcqFilter !== 'all' && effectiveCounts.mcq > 0) {
-			const t = bank.mcqTopics.find((x) => x.id === mcqFilter);
-			if (t) bits.push(t.label);
+			if (isConsti1 && mcqFilter === 'finals_exam') bits.push('FINALS EXAM');
+			else if (isConsti1 && mcqFilter === 'finals_actual') bits.push('Part 1: Actual Finals');
+			else if (isConsti1 && mcqFilter === 'finals_similar') bits.push('Part 2: Similar Generated');
+			else if (isConsti1 && mcqFilter === 'mock_exam') bits.push('MOCK EXAM');
+			else {
+				const t = bank.mcqTopics.find((x) => x.id === mcqFilter);
+				if (t) bits.push(t.label);
+			}
 		}
 		const parts: string[] = [];
 		for (const k of PART_ORDER) {
@@ -569,8 +609,7 @@
 
 		if (effectiveCounts.mcq > 0) {
 			const sampled = sampleWeightedItems(filteredMcqs, effectiveCounts.mcq, (q) => {
-				const baseWeight = q.tag === 'cases' || q.topicId === 'finals_cases' ? 0.3 : 1;
-				return baseWeight * userStorage.getExamWeight(q.id);
+				return baseMcqPoolingWeight(q) * userStorage.getExamWeight(q.id);
 			});
 			for (const q of sampled) {
 				const order = dynamicOptionOrder(q.options);
@@ -883,7 +922,7 @@
 			userStorage.recordTestHistory({
 				subjectId: subject.id,
 				subjectTitle: subject.title,
-				topicId: scopePreset === 'finals' ? 'finals' : hasWritten ? 'mock_exam' : mcqFilter,
+				topicId: scopePreset === 'finals' ? (isConsti1 ? 'finals_exam' : 'finals') : hasWritten ? 'mock_exam' : mcqFilter,
 				topicName: session.label,
 				mode: session.mode,
 				correct: totals.score,
@@ -1442,7 +1481,7 @@
 								onclick={resetToFinalsDefault}
 								class="inline-flex items-center gap-1 text-xs font-extrabold text-[#1CB0F6] hover:underline"
 							>
-								<RotateCcw class="size-3" /> Reset to ★ FINALS default
+								<RotateCcw class="size-3" /> Reset to {isConsti1 ? '★ FINALS + MOCK' : '★ FINALS'} default
 							</button>
 						{/if}
 					</div>
@@ -1459,16 +1498,70 @@
 										: 'border-[#E5B400]/50 bg-[#FFF5CC]/70 text-[#946200] hover:bg-[#FFF5CC] dark:border-[#FFC800]/40 dark:bg-[#FFC800]/15 dark:text-[#FFD633]'
 								)}
 							>
-								<Sparkles class="size-3.5" strokeWidth={2.5} /> ★ FINALS Only
+								<Sparkles class="size-3.5" strokeWidth={2.5} /> {isConsti1 ? `★ FINALS + MOCK (${finalsMcqCount})` : '★ FINALS Only'}
+							</button>
+						{/if}
+						{#if isConsti1}
+							<button
+								type="button"
+								aria-pressed={mcqFilter === 'finals_exam'}
+								onclick={() => applyConstiMcqFilter('finals_exam')}
+								class={cn(
+									'inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-b-3 px-3 text-xs font-extrabold tracking-wide uppercase transition-all',
+									mcqFilter === 'finals_exam'
+										? 'border-[#EA580C] bg-[#F97316] text-white'
+										: 'border-slate-200 bg-white text-foreground hover:bg-muted dark:border-[#2B434E] dark:bg-[#131F24]'
+								)}
+							>
+								FINALS EXAM ({constiFinalsExamCount})
+							</button>
+							<button
+								type="button"
+								aria-pressed={mcqFilter === 'finals_actual'}
+								onclick={() => applyConstiMcqFilter('finals_actual')}
+								class={cn(
+									'inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-b-3 px-3 text-xs font-extrabold tracking-wide uppercase transition-all',
+									mcqFilter === 'finals_actual'
+										? 'border-[#D97706] bg-[#F59E0B] text-white'
+										: 'border-slate-200 bg-white text-foreground hover:bg-muted dark:border-[#2B434E] dark:bg-[#131F24]'
+								)}
+							>
+								Part 1: Actual Finals ({constiActualCount})
+							</button>
+							<button
+								type="button"
+								aria-pressed={mcqFilter === 'finals_similar'}
+								onclick={() => applyConstiMcqFilter('finals_similar')}
+								class={cn(
+									'inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-b-3 px-3 text-xs font-extrabold tracking-wide uppercase transition-all',
+									mcqFilter === 'finals_similar'
+										? 'border-[#9333EA] bg-[#A855F7] text-white'
+										: 'border-slate-200 bg-white text-foreground hover:bg-muted dark:border-[#2B434E] dark:bg-[#131F24]'
+								)}
+							>
+								Part 2: Similar Generated ({constiSimilarCount})
+							</button>
+							<button
+								type="button"
+								aria-pressed={mcqFilter === 'mock_exam'}
+								onclick={() => applyConstiMcqFilter('mock_exam')}
+								class={cn(
+									'inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-b-3 px-3 text-xs font-extrabold tracking-wide uppercase transition-all',
+									mcqFilter === 'mock_exam'
+										? 'border-[#0284C7] bg-[#0EA5E9] text-white'
+										: 'border-slate-200 bg-white text-foreground hover:bg-muted dark:border-[#2B434E] dark:bg-[#131F24]'
+								)}
+							>
+								MOCK EXAM ({constiMockExamCount})
 							</button>
 						{/if}
 						<button
 							type="button"
-							aria-pressed={scopePreset === 'all'}
+							aria-pressed={scopePreset === 'all' && (!isConsti1 || mcqFilter === 'all')}
 							onclick={() => applyScopePreset('all')}
 							class={cn(
 								'inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-b-3 px-3 text-xs font-extrabold tracking-wide uppercase transition-all',
-								scopePreset === 'all'
+								scopePreset === 'all' && (!isConsti1 || mcqFilter === 'all')
 									? 'border-[#1899D6] bg-[#1CB0F6] text-white'
 									: 'border-slate-200 bg-white text-foreground hover:bg-muted dark:border-[#2B434E] dark:bg-[#131F24]'
 							)}
@@ -1543,18 +1636,41 @@
 								<select
 									aria-label="Filter MCQ topic"
 									bind:value={mcqFilter}
-									onchange={() => (scopePreset = mcqFilter === 'finals_all' ? 'finals' : mcqFilter === 'missed' ? 'missed' : mcqFilter === 'new' ? 'new' : 'all')}
+									onchange={() => {
+										scopePreset =
+											mcqFilter === 'finals_all'
+												? 'finals'
+												: mcqFilter === 'missed'
+													? 'missed'
+													: mcqFilter === 'new'
+														? 'new'
+														: 'all';
+										if (isConsti1) {
+											if (mcqFilter === 'finals_exam') counts.mcq = constiFinalsExamCount;
+											else if (mcqFilter === 'finals_actual') counts.mcq = constiActualCount;
+											else if (mcqFilter === 'finals_similar') counts.mcq = constiSimilarCount;
+											else if (mcqFilter === 'finals_all' && counts.mcq === 0) counts.mcq = Math.min(20, finalsMcqCount);
+										}
+									}}
 									class="h-10 w-full rounded-xl border-2 border-slate-200 bg-white px-3 text-xs font-bold text-foreground outline-none focus:border-[#1CB0F6] dark:border-[#2B434E] dark:bg-[#131F24]"
 								>
-									{#if bank.hasFinalsMcqs}
+									{#if isConsti1}
+										{#if bank.hasFinalsMcqs}
+											<option value="finals_all">★ FINALS + MOCK EXAM ({finalsMcqCount})</option>
+										{/if}
+										<option value="finals_exam">★ FINALS EXAM — Part 1 &amp; 2 ({constiFinalsExamCount})</option>
+										<option value="finals_actual">★ Part 1: Actual Finals Questions ({constiActualCount})</option>
+										<option value="finals_similar">★ Part 2: Similar Generated Questions ({constiSimilarCount})</option>
+										<option value="mock_exam">MOCK EXAM ({constiMockExamCount})</option>
+									{:else if bank.hasFinalsMcqs}
 										<option value="finals_all">★ FINALS ({finalsMcqCount})</option>
 									{/if}
 									<option value="all">All MCQ topics ({bank.mcqs.length})</option>
 									<option value="missed" disabled={!missedMcqCount}>Questions I missed ({missedMcqCount})</option>
 									<option value="new" disabled={!newMcqCount}>Not yet answered ({newMcqCount})</option>
-									{#if bank.mcqTopics.length > 1}
+									{#if constiDropdownTopics.length > 1}
 										<optgroup label="By topic / quiz / rule">
-											{#each bank.mcqTopics as t (t.id)}
+											{#each constiDropdownTopics as t (t.id)}
 												<option value={t.id}>{t.isFinals ? '★ ' : ''}{t.label} ({t.count})</option>
 											{/each}
 										</optgroup>
@@ -1630,6 +1746,11 @@
 							</div>
 
 							<p class="text-[0.72rem] font-semibold text-muted-foreground">{meta.setupHint}</p>
+							{#if isConsti1 && kind === 'mcq' && (mcqFilter === 'finals_all' || mcqFilter === 'all' || mcqFilter === 'finals_exam')}
+								<p class="text-[0.72rem] font-bold text-[#946200] dark:text-[#FFD633]">
+									Weighted pooling: Actual Finals +300% (4×) · Similar Generated +150% (2.5×) · Mock Exam 1× — stacks with your More/Less Likely adaptive weights.
+								</p>
+							{/if}
 						</div>
 					{/each}
 				</div>
@@ -2902,7 +3023,7 @@
 							onclick={takeAllFinalsExam}
 							class="inline-flex h-10 items-center gap-2 rounded-xl border-2 border-[#E5B400] border-b-4 bg-[#FFF5CC] px-4 text-xs font-extrabold tracking-wide text-[#946200] uppercase transition-all hover:bg-[#FFE899] active:translate-y-0.5 active:border-b-2 dark:border-[#FFC800]/50 dark:bg-[#FFC800]/20 dark:text-[#FFD633]"
 						>
-							Full {bank.hasFinalsPreset ? '★ Finals' : 'Pool'} ({finalsMcqCount || bank.mcqs.length})
+							Full {bank.hasFinalsPreset ? (isConsti1 ? '★ Finals + Mock' : '★ Finals') : 'Pool'} ({finalsMcqCount || bank.mcqs.length})
 						</button>
 					{/if}
 					<button

@@ -1,5 +1,14 @@
 import type { LawModule } from '$lib/types';
 import { artIXHtml, artVIIIAddendum, artXHtml, constiKitCases, constiKitEssays, constiKitGuideHtml, extEssays, extTopics, extWatchFor } from './consti1_ext';
+import {
+	constiFinalsActualTopic,
+	constiFinalsActualWatchFor,
+	constiFinalsExamMcqs,
+	constiFinalsExamTopic,
+	constiFinalsExamWatchFor,
+	constiFinalsSimilarTopic,
+	constiFinalsSimilarWatchFor
+} from './consti1_finals_exam';
 import { constiFinalsCasesTopic, constiFinalsCasesWatchFor, constiFinalsMcqs, constiFinalsTopic, constiFinalsWatchFor } from './consti1_finals_mcqs';
 
 export const consti1: LawModule = {
@@ -10,6 +19,9 @@ export const consti1: LawModule = {
 	description: "National territory and state policies, citizenship and suffrage, the three great departments of government — legislative, executive and judicial — the Constitutional Commissions, and local government.",
 	legalScope: "1987 Constitution Arts. I, II, IV, V, VI, VII, VIII, IX, X",
 	topics: [
+		constiFinalsExamTopic,
+		constiFinalsActualTopic,
+		constiFinalsSimilarTopic,
 		constiFinalsTopic,
 		constiFinalsCasesTopic,
 		{"id":"territory_policies","name":"National Territory & State Policies","eyebrow":"ARTS. I & II","desc":"Archipelagic doctrine, elements of a State, self-executing exceptions, protection of the unborn, republicanism."},
@@ -148,11 +160,15 @@ export const consti1: LawModule = {
       <li>Sec. 14's "state the facts and law" rule has a named exception for minute resolutions that build on an earlier, fully-explained ruling in the same case.</li>
     </ul>`,
 		...extWatchFor,
-		"finals": constiFinalsWatchFor,
+		"finals_exam": constiFinalsExamWatchFor,
+		"finals_actual": constiFinalsActualWatchFor,
+		"finals_similar": constiFinalsSimilarWatchFor,
+		"mock_exam": constiFinalsWatchFor,
 		"finals_cases": constiFinalsCasesWatchFor,
 		"all": `<strong>Watch for: exceptions to the exceptions, across every topic.</strong> Several rules that look like blanket exemptions (the Sec. 15 appointments ban, the R.A. 9225 reacquisition oath, the political question doctrine, Art. II's non-self-executing default) carry their own built-in exceptions or additional requirements that defeat or narrow the exemption itself — these are classic examiner traps.`,
 	},
 	mcqs: [
+		...constiFinalsExamMcqs,
 		...constiFinalsMcqs,
 		{"id":"consti1:territory_policies:1","topicId":"territory_policies","topic":"National Territory & State Policies","tag":"requisites","question":"The Philippines draws straight baselines connecting the outermost points of the outermost islands of the archipelago, enclosing a water area roughly eight times the enclosed land area. Separately, shorter baselines are drawn around the Kalayaan Group and Scarborough Shoal, areas outside the main archipelago. A foreign state protests that only ONE continuous baseline may ever be drawn around all PH-claimed territory.\n\nIs the two-baseline structure valid?","options":["Yes, separate baselines apply to outlying islands within the 9:1 limit","No, the archipelagic doctrine mandates one continuous baseline for all","Yes, but only when the water-to-land ratio is exactly 9:1 and never less","No, Kalayaan and Scarborough cannot be enclosed by any baseline at all"],"correctIndex":0,"key":"Yes, separate baselines apply to outlying islands within the 9:1 limit","explanation":"Under Art. I and the archipelagic doctrine (Cruz, Philippine Political Law), straight baselines connect the outermost points of the main archipelago within UNCLOS's 9:1 maximum water-to-land ratio. As upheld in Magallona v. Ermita (2011), R.A. No. 9522 validly places outlying territories like the Kalayaan Island Group and Bajo de Masinloc (Scarborough Shoal) under the 'regime of islands' pursuant to Art. I's clause covering 'all other territories over which the Philippines has sovereignty or jurisdiction.'","legalBasis":"Art. I, 1987 Constitution; R.A. No. 9522; Magallona v. Ermita (2011); Cruz, Philippine Political Law","hint":"Not every PH-claimed territory needs to be inside the SAME baseline as the main archipelago.","optionExplanations":["Correct — R.A. No. 9522 validly uses straight archipelagic baselines for the main archipelago (within the 9:1 ceiling) and separate 'regime of islands' baselines for Kalayaan and Scarborough.","Incorrect — outlying territories outside the main archipelago are governed by the UNCLOS regime of islands rather than forced into one continuous baseline.","Incorrect — 9:1 is a maximum water-to-land ceiling under UNCLOS, not a mandatory exact ratio; 8:1 is valid.","Incorrect — Kalayaan and Scarborough fall under Art. I's second category ('all other territories over which the Philippines has sovereignty or jurisdiction') and validly have regime-of-islands baselines."]},
 		{"id":"consti1:territory_policies:2","topicId":"territory_policies","topic":"National Territory & State Policies","tag":"exceptions","question":"During a hypothetical belligerent occupation of a Philippine province, a resident named Mario collaborates with the occupier's forces against the legitimate government. After Philippine sovereignty is restored, Mario is charged with treason under the Revised Penal Code for these acts, committed while the occupation was ongoing.\n\nMay Mario be validly held liable for treason?","options":["Yes, because sovereignty never shifted and the law on treason stays in force","No, because belligerent occupation suspends all political laws without exception","No, because belligerent occupation transfers full sovereignty to the occupier","Yes, but only if Mario also violated a specific ordinance of the occupying force"],"correctIndex":0,"key":"Yes, because sovereignty never shifted and the law on treason stays in force","explanation":"In Laurel v. Misa (77 Phil. 856, 1947), as emphasized by Justice Cruz (Philippine Political Law), belligerent occupation does not transfer sovereignty to the occupier; only the exercise of sovereignty is suspended. While political laws are generally suspended during enemy occupation, the law on treason is the vital exception because a citizen’s permanent allegiance to the legitimate sovereign is never suspended.","legalBasis":"Art. I, 1987 Constitution; Laurel v. Misa (77 Phil. 856, 1947); Cruz, Philippine Political Law","hint":"There is exactly one political law that survives suspension during belligerent occupation.","optionExplanations":["Correct — belligerent occupation merely suspends the exercise of sovereignty; permanent allegiance continues and the law on treason remains fully binding (Laurel v. Misa).","Incorrect — while political laws are generally suspended during belligerent occupation, the law on treason is the settled exception.","Incorrect — belligerent occupation never transfers sovereignty to the enemy occupant; it only suspends the legitimate sovereign’s exercise of authority.","Incorrect — liability for treason arises from breach of permanent allegiance under Philippine law, not from violating an enemy ordinance."]},

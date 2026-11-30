@@ -247,7 +247,7 @@ const isFinalsText = (s?: string) => !!s && /\bfinals?\b/i.test(s);
  */
 const FINALS_MCQ_TOPICS_BY_SUBJECT: Record<string, ReadonlySet<string>> = {
 	pfr: new Set(['cpg_sep', 'family_filiation', 'adoption_support', 'parental_other']),
-	consti1: new Set(['finals', 'finals_cases']),
+	consti1: new Set(['finals_exam', 'finals_actual', 'finals_similar', 'mock_exam', 'finals_cases']),
 	crim1: new Set(['persons_liable', 'penalties_general', 'penalties_application', 'extinction_civil']),
 	crim1_lloren: new Set(['tf', 'mcq', 'problems']),
 	crimpro: new Set(['finals', 'quiz_finals']),
@@ -259,6 +259,9 @@ function isFinalsMcqForSubject(
 	subjectId: string,
 	q: { id: string; topicId: string; topicName: string; legalBasis?: string }
 ): boolean {
+	if (subjectId === 'consti1') {
+		return FINALS_MCQ_TOPICS_BY_SUBJECT.consti1.has(q.topicId);
+	}
 	if (FINALS_MCQ_TOPICS_BY_SUBJECT[subjectId]?.has(q.topicId)) return true;
 	if (isFinalsText(q.topicId) || isFinalsText(q.topicName) || isFinalsText(q.legalBasis)) return true;
 	if (q.id.includes(':kit:') || q.id.startsWith('statcon2:')) return true;
@@ -349,19 +352,24 @@ export function buildSubjectExamBank(opts: {
 
 	// Build MCQ topic list preserving discovered order
 	const subjectFinalsTopics = FINALS_MCQ_TOPICS_BY_SUBJECT[subject.id];
+	const discoveredIds = new Set(discoveredTopics.map((t) => t.id));
 	const mcqTopicCounts = new Map<string, { name: string; count: number; isFinals: boolean }>();
 	for (const t of discoveredTopics) {
+		const matchedCount = mcqs.filter((q) => mcqMatchesTopic(q, t.id)).length;
 		mcqTopicCounts.set(t.id, {
 			name: t.name,
-			count: 0,
-			isFinals: Boolean(subjectFinalsTopics?.has(t.id) || isFinalsText(t.id) || isFinalsText(t.name))
+			count: matchedCount,
+			isFinals:
+				subject.id === 'consti1'
+					? Boolean(subjectFinalsTopics?.has(t.id))
+					: Boolean(subjectFinalsTopics?.has(t.id) || isFinalsText(t.id) || isFinalsText(t.name))
 		});
 	}
 	for (const q of mcqs) {
+		if (discoveredIds.has(q.topicId)) continue;
 		const existing = mcqTopicCounts.get(q.topicId);
 		if (existing) {
 			existing.count++;
-			if (q.isFinals && subjectFinalsTopics?.has(q.topicId)) existing.isFinals = true;
 		} else {
 			mcqTopicCounts.set(q.topicId, { name: q.topicName, count: 1, isFinals: !!q.isFinals });
 		}
@@ -671,6 +679,20 @@ export function sampleItems<T>(pool: readonly T[], count: number): T[] {
 	return copy.slice(0, Math.min(count, copy.length));
 }
 
+/**
+ * Base pooling weight for an MCQ before applying the user's adaptive More/Less Likely multiplier.
+ * - Actual Finals questions (`finals_actual`): +300% more likely (4.0×)
+ * - Similar Generated Finals questions (`finals_similar`): +150% more likely (2.5×)
+ * - Cases drill items (`cases` / `finals_cases`): 0.3× (same as always)
+ * - Mock Exam & standard MCQs: 1.0× (same as always)
+ */
+export function baseMcqPoolingWeight(q: { topicId: string; tag?: McqTag }): number {
+	if (q.topicId === 'finals_actual') return 4;
+	if (q.topicId === 'finals_similar') return 2.5;
+	if (q.tag === 'cases' || q.topicId === 'finals_cases') return 0.3;
+	return 1;
+}
+
 /** Weighted sampling without replacement (e.g. weight 0.3 is 70% less likely to be drawn than weight 1). */
 export function sampleWeightedItems<T>(
 	pool: readonly T[],
@@ -837,6 +859,18 @@ export function formatClock(secs: number): string {
 const STORAGE_PREFIX = 'juris-lord-unified-exam-v1:';
 const SETTINGS_PREFIX = 'juris-lord-unified-exam-settings-v1:';
 
+function sessionStorageKey(subjectId: string): string {
+	return subjectId === 'consti1'
+		? 'juris-lord-unified-exam-v3:consti1'
+		: STORAGE_PREFIX + subjectId;
+}
+
+function settingsStorageKey(subjectId: string): string {
+	return subjectId === 'consti1'
+		? 'juris-lord-unified-exam-settings-v3:consti1'
+		: SETTINGS_PREFIX + subjectId;
+}
+
 export function defaultExamSettings(bank: SubjectExamBank): UnifiedExamSettings {
 	const finalsMcqs = bank.mcqs.filter((q) => q.isFinals).length;
 	const finalsEssays = bank.essays.filter((e) => e.isFinals).length;
@@ -872,7 +906,7 @@ export function loadSavedExamSettings(
 ): UnifiedExamSettings | null {
 	if (typeof window === 'undefined') return bank ? defaultExamSettings(bank) : null;
 	try {
-		const raw = localStorage.getItem(SETTINGS_PREFIX + subjectId);
+		const raw = localStorage.getItem(settingsStorageKey(subjectId));
 		if (!raw) return bank ? defaultExamSettings(bank) : null;
 		const parsed = JSON.parse(raw) as Partial<UnifiedExamSettings>;
 		if (!parsed || typeof parsed !== 'object' || !parsed.counts) {
@@ -897,10 +931,12 @@ export function loadSavedExamSettings(
 		if (pureFinalsMcqOnly && (parsed.counts.mcq ?? 0) <= 0) {
 			return bank ? defaultExamSettings(bank) : fallback;
 		}
+		const migratedMcqFilter =
+			pureFinalsMcqOnly && parsed.mcqFilter === 'finals' ? 'finals_all' : parsed.mcqFilter;
 		return {
 			mode: parsed.mode === 'practice' ? 'practice' : 'exam',
 			scopePreset,
-			mcqFilter: parsed.mcqFilter ?? fallback.mcqFilter,
+			mcqFilter: migratedMcqFilter ?? fallback.mcqFilter,
 			essayFilter: parsed.essayFilter ?? fallback.essayFilter,
 			enumFilter: parsed.enumFilter ?? fallback.enumFilter,
 			termFilter: parsed.termFilter ?? fallback.termFilter,
@@ -923,7 +959,7 @@ export function loadSavedExamSettings(
 export function hasCustomExamSettings(subjectId: string): boolean {
 	if (typeof window === 'undefined') return false;
 	try {
-		return localStorage.getItem(SETTINGS_PREFIX + subjectId) !== null;
+		return localStorage.getItem(settingsStorageKey(subjectId)) !== null;
 	} catch {
 		return false;
 	}
@@ -935,8 +971,8 @@ export function saveExamSettings(
 ): void {
 	if (typeof window === 'undefined') return;
 	try {
-		if (!settings) localStorage.removeItem(SETTINGS_PREFIX + subjectId);
-		else localStorage.setItem(SETTINGS_PREFIX + subjectId, JSON.stringify(settings));
+		if (!settings) localStorage.removeItem(settingsStorageKey(subjectId));
+		else localStorage.setItem(settingsStorageKey(subjectId), JSON.stringify(settings));
 	} catch {
 		// ignore quota errors
 	}
@@ -945,7 +981,7 @@ export function saveExamSettings(
 export function loadSavedExamSession(subjectId: string): UnifiedExamSession | null {
 	if (typeof window === 'undefined') return null;
 	try {
-		const raw = localStorage.getItem(STORAGE_PREFIX + subjectId);
+		const raw = localStorage.getItem(sessionStorageKey(subjectId));
 		if (!raw) return null;
 		const parsed = JSON.parse(raw) as UnifiedExamSession;
 		if (!parsed || parsed.subjectId !== subjectId || !Array.isArray(parsed.items)) return null;
@@ -958,8 +994,8 @@ export function loadSavedExamSession(subjectId: string): UnifiedExamSession | nu
 export function saveExamSession(subjectId: string, session: UnifiedExamSession | null): void {
 	if (typeof window === 'undefined') return;
 	try {
-		if (!session) localStorage.removeItem(STORAGE_PREFIX + subjectId);
-		else localStorage.setItem(STORAGE_PREFIX + subjectId, JSON.stringify(session));
+		if (!session) localStorage.removeItem(sessionStorageKey(subjectId));
+		else localStorage.setItem(sessionStorageKey(subjectId), JSON.stringify(session));
 	} catch {
 		// ignore quota errors
 	}

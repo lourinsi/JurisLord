@@ -93,6 +93,8 @@ export function mcqMatchesTopic(q: McqTopicCandidate, topicId: string): boolean 
 		return q.tag === targetTag;
 	}
 	if (q.topicId === topicId) return true;
+	if (topicId === 'finals_exam' && (q.topicId === 'finals_actual' || q.topicId === 'finals_similar')) return true;
+	if (topicId === 'mock_exam' && q.topicId === 'finals_cases') return true;
 	if (topicId === 'finals' && (q.topicId === 'finals_cases' || Boolean(q.topic && /\bfinals\b/i.test(q.topic)))) return true;
 	return false;
 }
@@ -109,7 +111,9 @@ export function topicsForSubject(subject: SubjectLikeForTopics): ModuleTopic[] {
 		counts.set(k, row);
 	}
 
-	const configured = (subject.topics ?? []).filter((t) => (counts.get(t.id)?.total ?? 0) > 0 || (t.id === 'finals' && subject.mcqs.some((q) => mcqMatchesTopic(q, 'finals'))));
+	const configured = (subject.topics ?? []).filter(
+		(t) => (counts.get(t.id)?.total ?? 0) > 0 || subject.mcqs.some((q) => mcqMatchesTopic(q, t.id))
+	);
 	const seen = new Set(configured.map((t) => t.id));
 
 	const discovered: ModuleTopic[] = [];

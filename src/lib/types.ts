@@ -56,7 +56,8 @@ export type SubjectCategory =
 	| 'Political Law'
 	| 'Criminal Law'
 	| 'Remedial Law'
-	| 'Legal Method';
+	| 'Legal Method'
+	| 'Custom Mocks';
 
 export interface ModuleTopic {
 	id: string;

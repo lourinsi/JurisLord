@@ -31,6 +31,7 @@
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { Input } from '$lib/components/ui/input';
 	import { userStorage } from '$lib/stores/storage.svelte';
+	import { syncCustomDeckFromUserStorage } from '$lib/localMockDecks';
 	import { cn, formatClock, pct, seededOrder } from '$lib/utils';
 	import type { McqQuestion, McqTag, Subject } from '$lib/types';
 
@@ -229,13 +230,21 @@
 		if (!current || revealed) return;
 		if (mode === 'practice') {
 			userStorage.recordMcqAttempt(current.id, optionIndex, optionIndex === current.correctIndex);
+			if (lawModule.id.startsWith('custom_')) {
+				void syncCustomDeckFromUserStorage(lawModule.id);
+			}
 		} else if (examRunning) {
 			examAnswers[current.id] = optionIndex;
 		}
 	}
 
 	function retry() {
-		if (current) userStorage.clearMcqAttempt(current.id);
+		if (current) {
+			userStorage.clearMcqAttempt(current.id);
+			if (lawModule.id.startsWith('custom_')) {
+				void syncCustomDeckFromUserStorage(lawModule.id);
+			}
+		}
 		hintOpen = false;
 	}
 
@@ -253,10 +262,19 @@
 	function submitExam() {
 		if (phase !== 'running') return;
 		secondsUsed = Math.round((Math.min(Date.now(), deadline) - startedAt) / 1000);
+		let correctCount = 0;
 		for (const id of sessionIds) {
 			const q = byId.get(id);
 			const sel = examAnswers[id];
-			if (q && sel !== undefined) userStorage.recordMcqAttempt(id, sel, sel === q.correctIndex);
+			if (q && sel !== undefined) {
+				const ok = sel === q.correctIndex;
+				if (ok) correctCount++;
+				userStorage.recordMcqAttempt(id, sel, ok);
+			}
+		}
+		if (lawModule.id.startsWith('custom_')) {
+			const scorePct = sessionIds.length ? pct(correctCount, sessionIds.length) : 0;
+			void syncCustomDeckFromUserStorage(lawModule.id, scorePct);
 		}
 		phase = 'submitted';
 		confirmSubmit = false;
@@ -480,7 +498,12 @@
 									aria-pressed={userStorage.isBookmarked(current.id)}
 									aria-label={userStorage.isBookmarked(current.id) ? 'Remove bookmark' : 'Bookmark this question'}
 									title="Bookmark"
-									onclick={() => userStorage.toggleBookmark(current.id)}
+									onclick={() => {
+										userStorage.toggleBookmark(current.id);
+										if (lawModule.id.startsWith('custom_')) {
+											void syncCustomDeckFromUserStorage(lawModule.id);
+										}
+									}}
 								>
 									{#if userStorage.isBookmarked(current.id)}<BookmarkCheck class="size-5" />{:else}<Bookmark class="size-5" />{/if}
 								</Button>

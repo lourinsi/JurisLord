@@ -8,6 +8,7 @@ import { statcon } from './statcon';
 import { statcon2 } from './statcon2';
 import { crimpro } from './crimpro';
 import { canonicalModuleId } from './aliases';
+import { customDeckToSubject, customDecksStore } from '$lib/localMockDecks';
 
 const single = (m: LawModule): Subject => ({ ...m, sources: [m], legacyIds: [m.id] });
 
@@ -51,10 +52,16 @@ const statutoryConstruction: Subject = {
 /** Master index, in the order shown on the dashboard. A subject's `id` is also its URL slug. */
 export const modules: Subject[] = [personsAndFamily, single(consti1), single(crim1), single(crim1Lloren), single(crimpro), statutoryConstruction];
 
-/** Looks a subject up by slug, accepting the old slugs of merged subjects (`statcon2`, `pfr_cases`). */
+/** Looks a subject up by slug, accepting the old slugs of merged subjects (`statcon2`, `pfr_cases`) as well as locally saved custom mock decks (`custom_*`). */
 export function getModule(slug: string): Subject | undefined {
 	const id = canonicalModuleId(slug);
-	return modules.find((m) => m.id === id);
+	const found = modules.find((m) => m.id === id);
+	if (found) return found;
+	if (id.startsWith('custom_')) {
+		const deck = customDecksStore.decks.find((d) => d.id === id);
+		if (deck) return customDeckToSubject(deck);
+	}
+	return undefined;
 }
 
 /** The subject a saved question, essay, case or highlight id belongs to (`<moduleId>:…`). */
@@ -62,8 +69,8 @@ export function subjectForItem(itemId: string): Subject | undefined {
 	return getModule(itemId.split(':')[0]);
 }
 
-export type CategoryFilter = 'All' | 'Civil Law' | 'Political Law' | 'Criminal Law' | 'Remedial Law' | 'Legal Method';
-export const CATEGORY_FILTERS: CategoryFilter[] = ['All', 'Civil Law', 'Political Law', 'Criminal Law', 'Remedial Law', 'Legal Method'];
+export type CategoryFilter = 'All' | 'Civil Law' | 'Political Law' | 'Criminal Law' | 'Remedial Law' | 'Legal Method' | 'Custom Mocks';
+export const CATEGORY_FILTERS: CategoryFilter[] = ['All', 'Civil Law', 'Political Law', 'Criminal Law', 'Remedial Law', 'Legal Method', 'Custom Mocks'];
 
 /** The supplement category is kept in the type for old data; it filters under Civil Law. */
 export function matchesCategory(category: SubjectCategory, filter: CategoryFilter) {
@@ -84,5 +91,6 @@ export const CATEGORY_ACCENT: Record<SubjectCategory, 'blue' | 'purple' | 'red' 
 	'Political Law': 'purple',
 	'Criminal Law': 'red',
 	'Remedial Law': 'orange',
-	'Legal Method': 'green'
+	'Legal Method': 'green',
+	'Custom Mocks': 'orange'
 };

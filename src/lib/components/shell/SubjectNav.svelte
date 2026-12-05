@@ -3,6 +3,7 @@
 	import { Popover } from 'bits-ui';
 	import { page } from '$app/state';
 	import { CATEGORY_ACCENT, modules } from '$lib/data/modules';
+	import { customDeckToSubject, customDecksStore } from '$lib/localMockDecks';
 	import { groupedParts, readHref, unitKey, type Part } from '$lib/content';
 	import { ESSAY_STATUS, essayStatus, type EssayStatus } from '$lib/alac';
 	import { prefs } from '$lib/stores/prefs.svelte';
@@ -46,7 +47,7 @@
 	// ---- Practice: topics ----
 	const topicParam = $derived(page.url.searchParams.get('topic') ?? 'all');
 	function practiceHref(topic: string) {
-		const u = new URLSearchParams(page.url.searchParams);
+		const u = new URLSearchParams(page.url.search);
 		u.delete('question');
 		if (topic === 'all') u.delete('topic');
 		else u.set('topic', topic);
@@ -116,7 +117,7 @@
 			</Popover.Trigger>
 			<Popover.Portal>
 				<Popover.Content sideOffset={6} align="start" class="z-[60] w-72 rounded-2xl border-2 border-b-4 border-slate-200 bg-popover p-1.5 shadow-xl outline-none dark:border-[#2B434E]">
-					{#each modules as m (m.id)}
+					{#each [...modules, ...customDecksStore.decks.map(customDeckToSubject)] as m (m.id)}
 						<a
 							href={mode === 'read' ? `/module/${m.id}/read` : `/module/${m.id}/${mode === 'practice' && m.mcqs.length ? 'practice' : mode === 'essays' && m.essays.length ? 'essays' : 'read'}`}
 							onclick={() => ((switcherOpen = false), onnavigate?.())}
@@ -124,7 +125,7 @@
 							class={cn('flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-bold text-foreground no-underline hover:bg-muted', m.id === subject.id && 'bg-[#DDF4FF] font-extrabold text-[#1899D6] dark:bg-[#1CB0F6]/20 dark:text-[#66D1FF]')}
 						>
 							<span class="h-4 w-1.5 shrink-0 rounded-full" style="background:var(--{CATEGORY_ACCENT[m.subjectCategory]})"></span>
-							{m.title}
+							<span class="truncate">{m.title}</span>
 						</a>
 					{/each}
 				</Popover.Content>

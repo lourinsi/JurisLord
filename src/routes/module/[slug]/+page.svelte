@@ -60,7 +60,8 @@
 		'Political Law': 'border-[#E5B400] bg-[#FFC800] text-slate-900',
 		'Criminal Law': 'border-[#EA2B2B] bg-[#FF4B4B] text-white',
 		'Remedial Law': 'border-[#46A302] bg-[#58CC02] text-white',
-		'Legal Method': 'border-[#A55EEA] bg-[#CE82FF] text-white'
+		'Legal Method': 'border-[#A55EEA] bg-[#CE82FF] text-white',
+		'Custom Mocks': 'border-[#E07D00] bg-[#FF9600] text-white'
 	};
 </script>
 

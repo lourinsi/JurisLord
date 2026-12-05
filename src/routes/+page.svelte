@@ -1,17 +1,48 @@
 <script lang="ts">
-	import { ArrowRight, BookOpen, Bookmark, Flame, PenLine, Sparkles, Target, Zap } from '@lucide/svelte';
+	import { ArrowRight, BookOpen, Bookmark, Download, FileUp, Flame, PenLine, Plus, Sparkles, Target, Trash2, Trophy, Wand2, Zap } from '@lucide/svelte';
 	import StudyBar from '$lib/components/common/StudyBar.svelte';
+	import UploadMockModal from '$lib/components/UploadMockModal.svelte';
 	import { CATEGORY_FILTERS, getModule, matchesCategory, modules, subjectForItem, totals, type CategoryFilter } from '$lib/data/modules';
 	import { getParts, readHref, subjectUnits } from '$lib/content';
 	import { draftHasContent } from '$lib/alac';
+	import {
+		customDecksStore,
+		deleteCustomDeck,
+		exportDeckAsJson,
+		type CustomMockDeck
+	} from '$lib/localMockDecks';
 	import { userStorage } from '$lib/stores/storage.svelte';
+	import { ui } from '$lib/stores/ui.svelte';
 	import { cn, pct } from '$lib/utils';
 	import type { SubjectCategory } from '$lib/types';
 
 	let category = $state<CategoryFilter>('All');
+	let uploadModalOpen = $state(false);
+	let droppedFile = $state<File | null>(null);
+	let regenerateDeck = $state<CustomMockDeck | null>(null);
+	let cardDragging = $state(false);
+	let confirmDeleteId = $state<string | null>(null);
 
 	const stats = $derived(userStorage.stats());
 	const shown = $derived(modules.filter((m) => matchesCategory(m.subjectCategory, category)));
+	const shownCustomDecks = $derived(
+		category === 'All' || category === 'Custom Mocks' ? customDecksStore.decks : []
+	);
+	const totalMcqsWithCustom = $derived(
+		totals.mcqs + customDecksStore.decks.reduce((sum, d) => sum + d.questions.length, 0)
+	);
+
+	function openCreateModal(file: File | null = null, existing: CustomMockDeck | null = null) {
+		droppedFile = file;
+		regenerateDeck = existing;
+		uploadModalOpen = true;
+	}
+
+	async function handleDeleteDeck(deck: CustomMockDeck) {
+		await deleteCustomDeck(deck.id);
+		confirmDeleteId = null;
+		ui.toast(`Deleted custom deck "${deck.title}"`);
+	}
 	const last = $derived(userStorage.reading.last);
 	const lastSubject = $derived(last ? getModule(last.subjectId) : undefined);
 	const recent = $derived(userStorage.reading.recent.filter((r) => !(last && r.subjectId === last.subjectId && r.partId === last.partId)).slice(0, 4));
@@ -77,6 +108,11 @@
 			band: 'bg-[#CE82FF]',
 			pill: 'border-[#A55EEA] bg-[#CE82FF] text-white',
 			bar: 'bg-[#CE82FF]'
+		},
+		'Custom Mocks': {
+			band: 'bg-[#FF9600]',
+			pill: 'border-[#E07D00] bg-[#FF9600] text-white',
+			bar: 'bg-[#FF9600]'
 		}
 	};
 </script>
@@ -213,11 +249,20 @@
 	{/if}
 
 	<section id="subjects" aria-labelledby="subjects-h" class="flex scroll-mt-20 flex-col gap-5">
-		<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-2">
-			<h2 id="subjects-h" class="font-heading text-2xl font-extrabold">Subjects</h2>
-			<p class="inline-flex items-center gap-2 rounded-full border-2 border-[#E5B400]/50 bg-[#FFF5CC] px-3.5 py-1 text-xs font-extrabold tracking-wide text-[#946200] tabular-nums dark:border-[#FFC800]/40 dark:bg-[#FFC800]/15 dark:text-[#FFD633]">
-				{stats.attempted} / {totals.mcqs} MCQs{stats.attempted ? ` · ${stats.accuracy}% correct` : ''} · {stats.mastered} / {totals.essays} essays mastered
-			</p>
+		<div class="flex flex-wrap items-center justify-between gap-x-6 gap-y-3">
+			<div class="flex flex-wrap items-center gap-3">
+				<h2 id="subjects-h" class="font-heading text-2xl font-extrabold">Subjects</h2>
+				<p class="inline-flex items-center gap-2 rounded-full border-2 border-[#E5B400]/50 bg-[#FFF5CC] px-3.5 py-1 text-xs font-extrabold tracking-wide text-[#946200] tabular-nums dark:border-[#FFC800]/40 dark:bg-[#FFC800]/15 dark:text-[#FFD633]">
+					{stats.attempted} / {totalMcqsWithCustom} MCQs{stats.attempted ? ` · ${stats.accuracy}% correct` : ''} · {stats.mastered} / {totals.essays} essays mastered
+				</p>
+			</div>
+			<button
+				type="button"
+				onclick={() => openCreateModal()}
+				class="inline-flex h-10 cursor-pointer items-center gap-2 rounded-2xl border-2 border-[#46A302] border-b-4 bg-[#58CC02] px-4 text-xs font-extrabold tracking-wide text-white uppercase transition-all hover:bg-[#4EB802] active:translate-y-0.5 active:border-b-2"
+			>
+				<Plus class="size-4" strokeWidth={3} /> Create Mock Exam
+			</button>
 		</div>
 		<div role="group" aria-label="Filter subjects by category" class="flex flex-wrap gap-2">
 			{#each CATEGORY_FILTERS as c (c)}
@@ -226,17 +271,156 @@
 					aria-pressed={category === c}
 					onclick={() => (category = c)}
 					class={cn(
-						'h-9 rounded-xl border-2 border-b-4 px-3.5 text-xs font-extrabold tracking-wide uppercase transition-all duration-150 active:border-b-2 active:translate-y-0.5',
+						'inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-b-4 px-3.5 text-xs font-extrabold tracking-wide uppercase transition-all duration-150 active:border-b-2 active:translate-y-0.5',
 						category === c
-							? 'border-[#1899D6] bg-[#1CB0F6] text-white'
+							? c === 'Custom Mocks'
+								? 'border-[#E07D00] bg-[#FF9600] text-white'
+								: 'border-[#1899D6] bg-[#1CB0F6] text-white'
 							: 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50 dark:border-[#2B434E] dark:bg-[#1A2C34] dark:text-slate-300 dark:hover:bg-[#223842]'
 					)}
 				>
 					{c}
+					{#if c === 'Custom Mocks' && customDecksStore.decks.length > 0}
+						<span class={cn('rounded-full px-1.5 py-px text-[0.68rem] font-extrabold tabular-nums', category === c ? 'bg-white/25 text-white' : 'bg-[#FFF4E5] text-[#C96B00] dark:bg-[#FF9600]/20 dark:text-[#FFAD33]')}>
+							{customDecksStore.decks.length}
+						</span>
+					{/if}
 				</button>
 			{/each}
 		</div>
 		<div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+			{#each shownCustomDecks as deck (deck.id)}
+				{@const s = userStorage.stats([deck.id])}
+				<article class="animate-duo-bounce-in flex flex-col overflow-hidden rounded-3xl border-2 border-b-4 border-slate-200 bg-card transition-transform duration-150 hover:-translate-y-0.5 dark:border-[#2B434E]">
+					<div class="h-2.5 w-full bg-[#FF9600]"></div>
+					<div class="flex flex-1 flex-col gap-4 p-5">
+						<div class="flex flex-wrap items-center justify-between gap-2">
+							<span class="inline-flex items-center gap-1 rounded-full border-2 border-b-3 border-[#E07D00] bg-[#FF9600] px-3 py-0.5 text-[0.6875rem] font-extrabold tracking-wide text-white uppercase">
+								<Sparkles class="size-3" strokeWidth={2.5} /> Custom Upload
+							</span>
+							{#if deck.progress.bestScore !== null}
+								<span class="inline-flex items-center gap-1 rounded-full border border-[#E5B400] bg-[#FFF5CC] px-2.5 py-0.5 text-[0.6875rem] font-extrabold text-[#946200] tabular-nums dark:border-[#FFC800]/40 dark:bg-[#FFC800]/15 dark:text-[#FFD633]">
+									<Trophy class="size-3" /> Best {deck.progress.bestScore}%
+								</span>
+							{/if}
+						</div>
+						<div class="flex flex-col gap-1.5">
+							<h3 class="font-heading text-xl leading-snug font-extrabold">
+								<a href="/module/{deck.id}/practice" class="text-foreground no-underline hover:text-[#1CB0F6]">{deck.title}</a>
+							</h3>
+							<p class="text-[0.8125rem] leading-relaxed font-semibold text-muted-foreground">
+								{deck.fileName} · {deck.questions.length} questions · {deck.examStyle === 'situational' ? 'Bar Situational' : deck.examStyle === 'codal' ? 'Codal & Memorization' : 'Balanced'}
+							</p>
+						</div>
+						<dl class="mt-auto grid grid-cols-[4.75rem_minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2.5 text-[0.8125rem]">
+							<dt class="flex items-center gap-1.5 font-bold text-slate-600 dark:text-slate-300">
+								<Target class="size-3.5 text-[#1CB0F6]" strokeWidth={2.5} />MCQs
+							</dt>
+							<dd class="m-0">
+								<div class="flex h-3 overflow-hidden rounded-full bg-slate-100 dark:bg-[#2B434E]">
+									<span class="relative rounded-full bg-[#1CB0F6] transition-all duration-500 after:pointer-events-none after:absolute after:inset-x-1 after:top-[2px] after:h-[28%] after:rounded-full after:bg-white/30" style="width:{pct(s.attempted, deck.questions.length)}%"></span>
+								</div>
+							</dd>
+							<dd class="m-0 rounded-full bg-[#DDF4FF] px-2 py-0.5 text-[0.7rem] font-extrabold text-[#1899D6] tabular-nums dark:bg-[#1CB0F6]/20 dark:text-[#66D1FF]">
+								{s.attempted}/{deck.questions.length}
+							</dd>
+						</dl>
+					</div>
+					<div class="flex flex-wrap items-center gap-2 border-t-2 border-slate-100 bg-slate-50/70 px-5 py-3.5 dark:border-[#2B434E] dark:bg-[#15242B]">
+						<a href="/module/{deck.id}/practice" class="inline-flex h-9 flex-1 items-center justify-center gap-1.5 rounded-xl border-2 border-[#1899D6] border-b-4 bg-[#1CB0F6] px-3 text-xs font-extrabold tracking-wide text-white uppercase no-underline transition-all hover:bg-[#18A2E4] active:border-b-2 active:translate-y-0.5">
+							Practice <ArrowRight class="size-3.5" strokeWidth={3} />
+						</a>
+						<a href="/module/{deck.id}/practice?mode=exam" class="inline-flex h-9 items-center justify-center rounded-xl border-2 border-[#46A302] border-b-4 bg-[#58CC02] px-3 text-xs font-extrabold tracking-wide text-white uppercase no-underline transition-all hover:bg-[#4EB802] active:border-b-2 active:translate-y-0.5">
+							Timed Exam
+						</a>
+						{#if deck.sourceText}
+							<button
+								type="button"
+								onclick={() => openCreateModal(null, deck)}
+								title="Generate more questions from this reviewer"
+								aria-label="Generate more questions from {deck.title}"
+								class="grid size-9 cursor-pointer place-items-center rounded-xl border-2 border-slate-200 border-b-4 bg-white text-slate-700 transition-all hover:border-[#FFC800] hover:bg-[#FFF5CC] active:translate-y-0.5 active:border-b-2 dark:border-[#2B434E] dark:bg-[#1A2C34] dark:text-slate-200"
+							>
+								<Wand2 class="size-4" strokeWidth={2.5} />
+							</button>
+						{/if}
+						<button
+							type="button"
+							onclick={() => exportDeckAsJson(deck)}
+							title="Export deck as .json"
+							aria-label="Export {deck.title} as JSON"
+							class="grid size-9 cursor-pointer place-items-center rounded-xl border-2 border-slate-200 border-b-4 bg-white text-slate-700 transition-all hover:border-[#1CB0F6] hover:text-[#1899D6] active:translate-y-0.5 active:border-b-2 dark:border-[#2B434E] dark:bg-[#1A2C34] dark:text-slate-200"
+						>
+							<Download class="size-4" strokeWidth={2.5} />
+						</button>
+						{#if confirmDeleteId === deck.id}
+							<button
+								type="button"
+								onclick={() => handleDeleteDeck(deck)}
+								class="inline-flex h-9 cursor-pointer items-center justify-center rounded-xl border-2 border-[#EA2B2B] border-b-4 bg-[#FF4B4B] px-2.5 text-[0.7rem] font-extrabold tracking-wide text-white uppercase"
+							>
+								Confirm
+							</button>
+						{:else}
+							<button
+								type="button"
+								onclick={() => (confirmDeleteId = deck.id)}
+								title="Delete custom deck"
+								aria-label="Delete {deck.title}"
+								class="grid size-9 cursor-pointer place-items-center rounded-xl border-2 border-slate-200 border-b-4 bg-white text-slate-500 transition-all hover:border-[#EA2B2B] hover:bg-[#FFDFE0] hover:text-[#EA2B2B] active:translate-y-0.5 active:border-b-2 dark:border-[#2B434E] dark:bg-[#1A2C34] dark:text-slate-300"
+							>
+								<Trash2 class="size-4" strokeWidth={2.5} />
+							</button>
+						{/if}
+					</div>
+				</article>
+			{/each}
+
+			<!-- Dashed Dropzone Card for Uploading Reviewer -->
+			{#if category === 'All' || category === 'Custom Mocks'}
+				<div
+					role="button"
+					tabindex="0"
+					ondragover={(e) => {
+						e.preventDefault();
+						cardDragging = true;
+					}}
+					ondragleave={() => (cardDragging = false)}
+					ondrop={(e) => {
+						e.preventDefault();
+						cardDragging = false;
+						const f = e.dataTransfer?.files?.[0];
+						if (f) openCreateModal(f);
+					}}
+					onclick={() => openCreateModal()}
+					onkeydown={(e) => {
+						if (e.key === 'Enter' || e.key === ' ') {
+							e.preventDefault();
+							openCreateModal();
+						}
+					}}
+					class={cn(
+						'group flex min-h-[15.5rem] cursor-pointer flex-col items-center justify-center gap-3.5 rounded-3xl border-2 border-dashed border-[#1CB0F6] bg-[#DDF4FF]/35 p-6 text-center transition-all duration-150 hover:-translate-y-0.5 hover:bg-[#DDF4FF]/65 dark:border-[#1CB0F6]/50 dark:bg-[#1CB0F6]/10 dark:hover:bg-[#1CB0F6]/20',
+						cardDragging && 'scale-[1.01] border-[#58CC02] bg-[#D7FFB8]/60'
+					)}
+				>
+					<span class="grid size-14 place-items-center rounded-2xl border-2 border-[#1899D6] border-b-4 bg-[#1CB0F6] text-white shadow-sm transition-transform group-hover:scale-105">
+						<FileUp class="size-7" strokeWidth={2.5} />
+					</span>
+					<div class="space-y-1">
+						<h3 class="font-heading text-lg font-extrabold text-foreground">
+							Upload Reviewer → Generate Mock Exam
+						</h3>
+						<p class="max-w-xs text-xs leading-relaxed font-semibold text-muted-foreground">
+							Drop a <strong class="text-foreground">.PDF</strong>, <strong class="text-foreground">.DOCX</strong>, <strong class="text-foreground">.TXT</strong>, <strong class="text-foreground">.MD</strong>, or <strong class="text-foreground">.JSON</strong> deck to build custom Philippine law MCQs locally.
+						</p>
+					</div>
+					<span class="inline-flex h-9 items-center gap-1.5 rounded-xl border-2 border-[#46A302] border-b-4 bg-[#58CC02] px-4 text-xs font-extrabold tracking-wide text-white uppercase transition-all group-hover:bg-[#4EB802]">
+						<Plus class="size-4" strokeWidth={3} /> Create Mock Exam
+					</span>
+				</div>
+			{/if}
+
 			{#each shown as m (m.id)}
 				{@const themeColor = CATEGORY_THEME[m.subjectCategory]}
 				{@const s = userStorage.stats(m.legacyIds)}
@@ -295,3 +479,9 @@
 		</div>
 	</section>
 </div>
+
+<UploadMockModal
+	bind:open={uploadModalOpen}
+	initialFile={droppedFile}
+	existingDeck={regenerateDeck}
+/>

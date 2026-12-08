@@ -3,6 +3,7 @@
 	import { Dialog as DialogPrimitive } from 'bits-ui';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
+	import { getSemesterMeta, isArchivedSemester } from '$lib/config/semesters';
 	import { CATEGORY_ACCENT, getModule, loadAllSubjects } from '$lib/data/modules';
 	import { getPart, readHref } from '$lib/content';
 	import { buildIndex, search, searchSubjects, suggest, KIND_LABEL, type SearchHit } from '$lib/search';
@@ -183,11 +184,19 @@
 					{#if recentRead.length}
 						<p class="label-caps px-3 pt-3 pb-1 text-[0.7rem]">Recently read</p>
 						{#each recentRead as loc (loc.subjectId + loc.partId)}
+							{@const locSub = getModule(loc.subjectId)}
 							<button type="button" class="flex min-h-11 w-full items-center gap-3 rounded-lg px-3 py-1.5 text-left hover:bg-muted" onclick={() => open(readHref(loc.subjectId, loc.partId, loc.anchor), false)}>
 								<BookOpen class="size-4 shrink-0 text-muted-foreground" />
 								<span class="flex min-w-0 flex-col">
 									<span class="truncate text-[0.9375rem] font-medium">{loc.title}</span>
-									<span class="truncate text-xs text-muted-foreground">{getModule(loc.subjectId)?.title}</span>
+									<span class="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+										<span class="truncate">{locSub?.title}</span>
+										{#if locSub?.semester && isArchivedSemester(locSub.semester)}
+											<span class="shrink-0 rounded-full bg-[#FFF5CC] px-1.5 py-px text-[0.6rem] font-extrabold text-[#946200] uppercase dark:bg-[#FFC800]/15 dark:text-[#FFD633]">
+												{getSemesterMeta(locSub.semester).shortLabel}
+											</span>
+										{/if}
+									</span>
 								</span>
 							</button>
 						{/each}
@@ -216,7 +225,8 @@
 								{@const i = flat.indexOf(h)}
 								{@const Icon = ICON[h.doc.kind]}
 								{@const isSubject = h.doc.kind === 'subject'}
-								{@const sub = isSubject ? getModule(h.doc.subjectId) : undefined}
+								{@const sub = getModule(h.doc.subjectId)}
+								{@const isSubArchived = !!(sub?.semester && isArchivedSemester(sub.semester))}
 								<a
 									id="palette-opt-{i}"
 									role="option"
@@ -245,19 +255,38 @@
 									{/if}
 									<span class="flex min-w-0 flex-1 flex-col gap-0.5">
 										{#if isSubject}
-											<span class="flex items-center gap-2">
+											<span class="flex items-center gap-1.5">
 												<span class="truncate text-[0.95rem] font-extrabold">{@html h.titleHtml}</span>
 												<span class="shrink-0 rounded-full bg-[#DDF4FF] px-2 py-0.5 text-[0.65rem] font-extrabold tracking-wide text-[#1899D6] uppercase dark:bg-[#1CB0F6]/20 dark:text-[#66D1FF]">
 													Subject
 												</span>
+												{#if isSubArchived && sub?.semester}
+													<span class="shrink-0 rounded-full border border-[#E5B400]/50 bg-[#FFF5CC] px-2 py-0.5 text-[0.62rem] font-extrabold tracking-wide text-[#946200] uppercase dark:border-[#FFC800]/40 dark:bg-[#FFC800]/15 dark:text-[#FFD633]">
+														{getSemesterMeta(sub.semester).shortLabel}
+													</span>
+												{/if}
 											</span>
 											<span class="truncate text-xs font-semibold text-muted-foreground">{where(h)}</span>
 										{:else if group.label === 'Go to'}
 											<span class="truncate text-[0.9375rem] font-medium">{@html h.titleHtml}</span>
-											<span class="truncate text-xs text-muted-foreground">{KIND_LABEL[h.doc.kind]} · {where(h)}</span>
+											<span class="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+												<span class="truncate">{KIND_LABEL[h.doc.kind]} · {where(h)}</span>
+												{#if isSubArchived && sub?.semester}
+													<span class="shrink-0 rounded-full bg-[#FFF5CC] px-1.5 py-px text-[0.6rem] font-extrabold text-[#946200] uppercase dark:bg-[#FFC800]/15 dark:text-[#FFD633]">
+														{getSemesterMeta(sub.semester).shortLabel}
+													</span>
+												{/if}
+											</span>
 										{:else}
 											<span class="line-clamp-2 font-serif text-[0.9375rem] text-muted-foreground">{@html h.excerpt}</span>
-											<span class="truncate text-xs text-muted-foreground">{KIND_LABEL[h.doc.kind]} · {where(h)}</span>
+											<span class="flex items-center gap-1.5 truncate text-xs text-muted-foreground">
+												<span class="truncate">{KIND_LABEL[h.doc.kind]} · {where(h)}</span>
+												{#if isSubArchived && sub?.semester}
+													<span class="shrink-0 rounded-full bg-[#FFF5CC] px-1.5 py-px text-[0.6rem] font-extrabold text-[#946200] uppercase dark:bg-[#FFC800]/15 dark:text-[#FFD633]">
+														{getSemesterMeta(sub.semester).shortLabel}
+													</span>
+												{/if}
+											</span>
 										{/if}
 									</span>
 									{#if i === active}<CornerDownLeft class="mt-1 size-3.5 shrink-0 text-muted-foreground" />{/if}

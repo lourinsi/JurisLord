@@ -1,3 +1,10 @@
+import {
+	ACTIVE_SEMESTER,
+	getEffectiveSemesterContent,
+	type EffectiveSemesterResult,
+	type SemesterId
+} from '$lib/config/semesters';
+
 export type ArcadeCategory =
 	| 'Constitutional Law'
 	| 'Criminal Law'
@@ -12,6 +19,8 @@ export type BossId = 'juju' | 'lulu' | 'sabbotage' | 'lynnch' | 'stoney';
 export interface ArcadeTerm {
 	id: string;
 	category: ArcadeCategory;
+	/** Semester this term belongs to (defaults to `'1st-sem'` if omitted). */
+	semester?: SemesterId;
 	term: string; // Concise uppercase answer label (max 20 chars)
 	prompt: string; // Punchy 8-12 word bar-exam clue
 	definition: string; // 1-line explanation shown on Game Over recap
@@ -20,6 +29,7 @@ export interface ArcadeTerm {
 export interface BossProfile {
 	id: BossId;
 	category: ArcadeCategory;
+	semester?: SemesterId;
 	shortTag: string;
 	pillLabel: string;
 	nameplate: string;
@@ -31,6 +41,7 @@ export const BOSS_BY_CATEGORY: Record<ArcadeCategory, BossProfile> = {
 	'Constitutional Law': {
 		id: 'juju',
 		category: 'Constitutional Law',
+		semester: '1st-sem',
 		shortTag: 'CONSTI LAW',
 		pillLabel: 'Consti Law (Judge Juju)',
 		nameplate: 'JUDGE JUJU',
@@ -40,6 +51,7 @@ export const BOSS_BY_CATEGORY: Record<ArcadeCategory, BossProfile> = {
 	'Criminal Law': {
 		id: 'lulu',
 		category: 'Criminal Law',
+		semester: '1st-sem',
 		shortTag: 'CRIM LAW',
 		pillLabel: 'Crim Law (Judge Lulu)',
 		nameplate: 'JUDGE LULU',
@@ -49,6 +61,7 @@ export const BOSS_BY_CATEGORY: Record<ArcadeCategory, BossProfile> = {
 	'Civil Law (PFR & ObliCon)': {
 		id: 'sabbotage',
 		category: 'Civil Law (PFR & ObliCon)',
+		semester: '1st-sem',
 		shortTag: 'CIVIL LAW',
 		pillLabel: 'Civil Law (Dean Sabbotage)',
 		nameplate: 'DEAN SABBOTAGE',
@@ -58,6 +71,7 @@ export const BOSS_BY_CATEGORY: Record<ArcadeCategory, BossProfile> = {
 	'Criminal Procedure': {
 		id: 'lynnch',
 		category: 'Criminal Procedure',
+		semester: '1st-sem',
 		shortTag: 'CRIMPRO',
 		pillLabel: 'CrimPro (Prosecutor Lynnch)',
 		nameplate: 'PROSECUTOR LYNNCH',
@@ -67,6 +81,7 @@ export const BOSS_BY_CATEGORY: Record<ArcadeCategory, BossProfile> = {
 	'StatCon & Legal Maxims': {
 		id: 'stoney',
 		category: 'StatCon & Legal Maxims',
+		semester: '1st-sem',
 		shortTag: 'STATCON / MAXIMS',
 		pillLabel: 'StatCon & Maxims (Dean Stoney)',
 		nameplate: 'DEAN STONEY',
@@ -104,7 +119,10 @@ export const ARCADE_PACK_OPTIONS: { value: ArcadePack; label: string; bossHint: 
 	}
 ];
 
-export const ARCADE_TERMS: ArcadeTerm[] = [
+/** Built-in 2nd Semester arcade terms (currently empty — add 2nd Sem entries here with `semester: '2nd-sem'`). */
+export const SECOND_SEM_ARCADE_TERMS: ArcadeTerm[] = [];
+
+const FIRST_SEM_ARCADE_TERMS: ArcadeTerm[] = [
 	// =========================================================================
 	// 1. CONSTITUTIONAL LAW (Chaser: Judge Juju) — 16 terms
 	// =========================================================================
@@ -686,6 +704,30 @@ export const ARCADE_TERMS: ArcadeTerm[] = [
 	}
 ];
 
+export const ARCADE_TERMS: ArcadeTerm[] = [
+	...SECOND_SEM_ARCADE_TERMS.map((t) => ({ ...t, semester: t.semester ?? ('2nd-sem' as const) })),
+	...FIRST_SEM_ARCADE_TERMS.map((t) => ({ ...t, semester: t.semester ?? ('1st-sem' as const) }))
+];
+
+/**
+ * Resolves the active semester's arcade terms via `getEffectiveSemesterContent`,
+ * prioritizing `ACTIVE_SEMESTER` ('2nd-sem') and falling back to '1st-sem' while empty.
+ */
+export function getEffectiveArcadeTerms(
+	preferred: SemesterId = ACTIVE_SEMESTER
+): EffectiveSemesterResult<ArcadeTerm> {
+	return getEffectiveSemesterContent(ARCADE_TERMS, (t) => t.semester, preferred);
+}
+
+/**
+ * Resolves the active semester's arcade boss roster via `getEffectiveSemesterContent`.
+ */
+export function getEffectiveArcadeBosses(
+	preferred: SemesterId = ACTIVE_SEMESTER
+): EffectiveSemesterResult<BossProfile> {
+	return getEffectiveSemesterContent(Object.values(BOSS_BY_CATEGORY), (b) => b.semester, preferred);
+}
+
 /** In-place Fisher-Yates shuffle. */
 export function shuffleArray<T>(items: T[]): T[] {
 	for (let i = items.length - 1; i > 0; i--) {
@@ -713,24 +755,35 @@ export function buildRandomizedWave(
 	return shuffleArray(wave);
 }
 
-export function getTermsForPack(pack: ArcadePack): ArcadeTerm[] {
-	if (pack === 'All (Chaos Mix)') return ARCADE_TERMS;
-	return ARCADE_TERMS.filter((t) => t.category === pack);
+export function getTermsForPack(
+	pack: ArcadePack,
+	preferred: SemesterId = ACTIVE_SEMESTER
+): ArcadeTerm[] {
+	const activeTerms = getEffectiveArcadeTerms(preferred).items;
+	if (pack === 'All (Chaos Mix)') return activeTerms;
+	return activeTerms.filter((t) => t.category === pack);
 }
 
 /** Picks `count` unique random distractors from the same subject category as `target`. */
 export function getDistractorsForTerm(target: ArcadeTerm, count: number): ArcadeTerm[] {
+	const activeTerms = getEffectiveArcadeTerms().items;
 	const seenTerms = new Set<string>([target.term]);
 	const pool: ArcadeTerm[] = [];
-	for (const candidate of ARCADE_TERMS) {
-		if (
-			candidate.category === target.category &&
-			candidate.id !== target.id &&
-			!seenTerms.has(candidate.term)
-		) {
-			seenTerms.add(candidate.term);
-			pool.push(candidate);
+	const collectFrom = (source: readonly ArcadeTerm[]) => {
+		for (const candidate of source) {
+			if (
+				candidate.category === target.category &&
+				candidate.id !== target.id &&
+				!seenTerms.has(candidate.term)
+			) {
+				seenTerms.add(candidate.term);
+				pool.push(candidate);
+			}
 		}
+	};
+	collectFrom(activeTerms);
+	if (pool.length < count) {
+		collectFrom(ARCADE_TERMS);
 	}
 	return shuffleArray(pool).slice(0, count);
 }

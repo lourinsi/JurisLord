@@ -1,3 +1,5 @@
+import type { SemesterId } from '$lib/config/semesters';
+
 export interface McqOption {
 	id: number;
 	text: string;
@@ -62,7 +64,8 @@ export type SubjectCategory =
 	| 'Political Law'
 	| 'Criminal Law'
 	| 'Remedial Law'
-	| 'Legal Method';
+	| 'Legal Method'
+	| 'Custom Mocks';
 
 export interface ModuleTopic {
 	id: string;
@@ -81,6 +84,8 @@ export interface LawModule {
 	id: string; // 'pfr' | 'pfr_cases' | 'consti1' | 'crim1' | 'statcon' | 'statcon2' | 'crimpro'
 	title: string;
 	subjectCategory: SubjectCategory;
+	/** Semester this built-in subject belongs to (undefined for user-uploaded Custom Mocks). */
+	semester?: SemesterId;
 	eyebrow?: string;
 	description: string;
 	legalScope: string;

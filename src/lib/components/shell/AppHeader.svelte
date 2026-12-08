@@ -1,9 +1,11 @@
 <script lang="ts">
-	import { Bookmark, BookOpen, ChevronDown, Flame, Gamepad2, Home, Menu, Moon, Search, SlidersHorizontal, Sun, Volume2, VolumeX, X } from '@lucide/svelte';
+	import { Archive, Bookmark, BookOpen, ChevronDown, Flame, Gamepad2, Home, Menu, Moon, Search, SlidersHorizontal, Sparkles, Sun, Volume2, VolumeX, X } from '@lucide/svelte';
 	import { Popover, Dialog as DialogPrimitive } from 'bits-ui';
 	import { page } from '$app/state';
 	import Mascot from '$lib/components/Mascot.svelte';
-	import { modules } from '$lib/data/modules';
+	import { ACTIVE_SEMESTER, getSemesterMeta } from '$lib/config/semesters';
+	import { getSubjectsForSemester } from '$lib/data/modules';
+	import { customDecksStore } from '$lib/localMockDecks';
 	import { answerKey } from '$lib/answerkey.svelte';
 	import { playMcqSound } from '$lib/sound';
 	import { prefs } from '$lib/stores/prefs.svelte';
@@ -14,7 +16,9 @@
 	const path = $derived(page.url.pathname);
 	const inSubject = $derived(path.startsWith('/module/'));
 	const currentSubject = $derived(inSubject ? page.params.slug : undefined);
-	const visibleModules = modules;
+	const activeSemMeta = getSemesterMeta(ACTIVE_SEMESTER);
+	const activeSemModules = $derived(getSubjectsForSemester(ACTIVE_SEMESTER));
+	const firstSemModules = $derived(getSubjectsForSemester('1st-sem'));
 
 	let subjectsOpen = $state(false);
 	let menuOpen = $state(false);
@@ -54,25 +58,104 @@
 					<BookOpen class="size-4" strokeWidth={2.5} /> Subjects <ChevronDown class="size-3.5" strokeWidth={2.5} />
 				</Popover.Trigger>
 				<Popover.Portal>
-					<Popover.Content sideOffset={8} align="start" class="z-50 w-80 rounded-3xl border-2 border-b-4 border-slate-200 bg-popover p-2 shadow-xl outline-none dark:border-[#2B434E]">
-						<ul class="flex flex-col gap-1">
-							{#each visibleModules as m (m.id)}
-								<li>
-									<a
-										href="/module/{m.id}"
-										onclick={() => (subjectsOpen = false)}
-										aria-current={currentSubject === m.id ? 'page' : undefined}
-										class={cn(
-											'flex flex-col gap-0.5 rounded-2xl border-2 border-transparent px-3.5 py-2.5 no-underline transition-colors hover:bg-slate-100 dark:hover:bg-[#223842]',
-											currentSubject === m.id && 'border-[#1CB0F6]/50 bg-[#DDF4FF] dark:bg-[#1CB0F6]/15'
-										)}
-									>
-										<span class="text-sm font-extrabold text-foreground">{m.title}</span>
-										<span class="text-xs font-bold tracking-wide text-muted-foreground uppercase">{m.subjectCategory.replace(' — Supplement', '')}</span>
-									</a>
-								</li>
-							{/each}
-						</ul>
+					<Popover.Content sideOffset={8} align="start" class="z-50 max-h-[78dvh] w-80 overflow-y-auto rounded-3xl border-2 border-b-4 border-slate-200 bg-popover p-2.5 shadow-xl outline-none dark:border-[#2B434E]">
+						<!-- Active 2nd Semester -->
+						<div class="flex items-center justify-between px-2.5 pt-1 pb-1.5">
+							<span class="inline-flex items-center gap-1.5 text-[0.68rem] font-extrabold tracking-wider text-[#46A302] uppercase dark:text-[#7BE328]">
+								<Sparkles class="size-3" strokeWidth={2.5} /> {activeSemMeta.label}
+							</span>
+							<span class="rounded-full bg-[#D7FFB8] px-2 py-0.5 text-[0.62rem] font-extrabold text-[#46A302] uppercase dark:bg-[#58CC02]/20 dark:text-[#7BE328]">Active</span>
+						</div>
+						{#if activeSemModules.length > 0}
+							<ul class="flex flex-col gap-1">
+								{#each activeSemModules as m (m.id)}
+									<li>
+										<a
+											href="/module/{m.id}"
+											onclick={() => (subjectsOpen = false)}
+											aria-current={currentSubject === m.id ? 'page' : undefined}
+											class={cn(
+												'flex flex-col gap-0.5 rounded-2xl border-2 border-transparent px-3.5 py-2.5 no-underline transition-colors hover:bg-slate-100 dark:hover:bg-[#223842]',
+												currentSubject === m.id && 'border-[#1CB0F6]/50 bg-[#DDF4FF] dark:bg-[#1CB0F6]/15'
+											)}
+										>
+											<span class="text-sm font-extrabold text-foreground">{m.title}</span>
+											<span class="text-xs font-bold tracking-wide text-muted-foreground uppercase">{m.subjectCategory.replace(' — Supplement', '')}</span>
+										</a>
+									</li>
+								{/each}
+							</ul>
+						{:else}
+							<p class="mx-1 mb-1 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 px-3 py-2.5 text-xs font-bold text-muted-foreground dark:border-[#2B434E] dark:bg-[#131F24]/70">
+								Built-in {activeSemMeta.shortLabel} subjects coming soon.
+							</p>
+						{/if}
+
+						<!-- Custom Uploaded Mocks -->
+						{#if customDecksStore.decks.length > 0}
+							<div class="my-2 border-t-2 border-slate-100 dark:border-[#2B434E]"></div>
+							<div class="flex items-center justify-between px-2.5 pt-0.5 pb-1.5">
+								<span class="text-[0.68rem] font-extrabold tracking-wider text-[#C96B00] uppercase dark:text-[#FFAD33]">
+									Custom Mocks
+								</span>
+								<span class="rounded-full bg-[#FFF4E5] px-2 py-0.5 text-[0.62rem] font-extrabold text-[#C96B00] tabular-nums dark:bg-[#FF9600]/20 dark:text-[#FFAD33]">
+									{customDecksStore.decks.length}
+								</span>
+							</div>
+							<ul class="flex flex-col gap-1">
+								{#each customDecksStore.decks as deck (deck.id)}
+									<li>
+										<a
+											href="/module/{deck.id}/practice"
+											onclick={() => (subjectsOpen = false)}
+											aria-current={currentSubject === deck.id ? 'page' : undefined}
+											class={cn(
+												'flex flex-col gap-0.5 rounded-2xl border-2 border-transparent px-3.5 py-2 no-underline transition-colors hover:bg-slate-100 dark:hover:bg-[#223842]',
+												currentSubject === deck.id && 'border-[#FF9600]/50 bg-[#FFF4E5] dark:bg-[#FF9600]/15'
+											)}
+										>
+											<span class="truncate text-sm font-extrabold text-foreground">{deck.title}</span>
+											<span class="text-[0.7rem] font-bold tracking-wide text-muted-foreground uppercase">{deck.questions.length} Custom MCQs</span>
+										</a>
+									</li>
+								{/each}
+							</ul>
+						{/if}
+
+						<!-- Archived 1st Semester -->
+						{#if firstSemModules.length > 0}
+							<div class="my-2 border-t-2 border-slate-100 dark:border-[#2B434E]"></div>
+							<div class="flex items-center justify-between px-2.5 pt-0.5 pb-1.5">
+								<span class="inline-flex items-center gap-1.5 text-[0.68rem] font-extrabold tracking-wider text-[#946200] uppercase dark:text-[#FFD633]">
+									<Archive class="size-3" strokeWidth={2.5} /> 1st Semester (Archive)
+								</span>
+								<a
+									href="/?sem=1st#subjects"
+									onclick={() => (subjectsOpen = false)}
+									class="text-[0.65rem] font-extrabold tracking-wide text-[#1CB0F6] uppercase no-underline hover:underline"
+								>
+									Folder →
+								</a>
+							</div>
+							<ul class="flex flex-col gap-1">
+								{#each firstSemModules as m (m.id)}
+									<li>
+										<a
+											href="/module/{m.id}"
+											onclick={() => (subjectsOpen = false)}
+											aria-current={currentSubject === m.id ? 'page' : undefined}
+											class={cn(
+												'flex flex-col gap-0.5 rounded-2xl border-2 border-transparent px-3.5 py-2 no-underline transition-colors hover:bg-slate-100 dark:hover:bg-[#223842]',
+												currentSubject === m.id && 'border-[#1CB0F6]/50 bg-[#DDF4FF] dark:bg-[#1CB0F6]/15'
+											)}
+										>
+											<span class="text-sm font-extrabold text-foreground">{m.title}</span>
+											<span class="text-xs font-bold tracking-wide text-muted-foreground uppercase">{m.subjectCategory.replace(' — Supplement', '')}</span>
+										</a>
+									</li>
+								{/each}
+							</ul>
+						{/if}
 					</Popover.Content>
 				</Popover.Portal>
 			</Popover.Root>
@@ -172,10 +255,28 @@
 			<a href="/arcade" onclick={() => (menuOpen = false)} class={cn(navLink(path.startsWith('/arcade')), 'h-11')}><Gamepad2 class="size-4 text-[#CE82FF]" /> Arcade</a>
 			<a href="/exam-day" onclick={() => (menuOpen = false)} class={cn(navLink(path.startsWith('/exam-day')), 'h-11')}><Flame class="size-4 text-[#FF9600]" /> Exam day</a>
 			<a href="/settings" onclick={() => (menuOpen = false)} class={cn(navLink(path.startsWith('/settings')), 'h-11')}><SlidersHorizontal class="size-4" /> Settings</a>
-			<p class="label-caps mt-4 px-3 pb-1">Subjects</p>
-			{#each visibleModules as m (m.id)}
-				<a href="/module/{m.id}" onclick={() => (menuOpen = false)} class={cn(navLink(currentSubject === m.id), 'h-11 justify-start normal-case')}>{m.title}</a>
-			{/each}
+			<p class="label-caps mt-4 px-3 pb-1 text-[#46A302] dark:text-[#7BE328]">{activeSemMeta.label}</p>
+			{#if activeSemModules.length > 0}
+				{#each activeSemModules as m (m.id)}
+					<a href="/module/{m.id}" onclick={() => (menuOpen = false)} class={cn(navLink(currentSubject === m.id), 'h-11 justify-start normal-case')}>{m.title}</a>
+				{/each}
+			{:else}
+				<p class="mx-2 rounded-2xl border-2 border-dashed border-slate-200 bg-slate-50/70 px-3 py-2 text-xs font-bold text-muted-foreground dark:border-[#2B434E] dark:bg-[#1A2C34]">
+					Coming soon
+				</p>
+			{/if}
+			{#if customDecksStore.decks.length > 0}
+				<p class="label-caps mt-4 px-3 pb-1 text-[#C96B00] dark:text-[#FFAD33]">Custom Mocks</p>
+				{#each customDecksStore.decks as deck (deck.id)}
+					<a href="/module/{deck.id}/practice" onclick={() => (menuOpen = false)} class={cn(navLink(currentSubject === deck.id), 'h-11 justify-start normal-case')}>{deck.title}</a>
+				{/each}
+			{/if}
+			{#if firstSemModules.length > 0}
+				<p class="label-caps mt-4 px-3 pb-1 text-[#946200] dark:text-[#FFD633]">1st Semester (Archive)</p>
+				{#each firstSemModules as m (m.id)}
+					<a href="/module/{m.id}" onclick={() => (menuOpen = false)} class={cn(navLink(currentSubject === m.id), 'h-11 justify-start normal-case')}>{m.title}</a>
+				{/each}
+			{/if}
 		</DialogPrimitive.Content>
 	</DialogPrimitive.Portal>
 </DialogPrimitive.Root>

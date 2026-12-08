@@ -38,6 +38,7 @@
 	import { Input } from '$lib/components/ui/input';
 	import { userStorage } from '$lib/stores/storage.svelte';
 	import { allTopicsForSubject, mcqMatchesTopic } from '$lib/topics';
+	import { syncCustomDeckFromUserStorage } from '$lib/localMockDecks';
 	import { cn, formatClock, pct } from '$lib/utils';
 	import type { McqQuestion, McqTag, Subject } from '$lib/types';
 
@@ -259,6 +260,9 @@
 			const isCorrect = optionIndex === currentCorrectIndex;
 			userStorage.recordMcqAttempt(current.id, optionIndex, isCorrect);
 			playMcqSound(isCorrect);
+			if (lawModule.id.startsWith('custom_')) {
+				void syncCustomDeckFromUserStorage(lawModule.id);
+			}
 		} else if (examRunning) {
 			examAnswers[current.id] = optionIndex;
 		}
@@ -268,6 +272,9 @@
 		if (current) {
 			userStorage.clearMcqAttempt(current.id);
 			orderById[current.id] = dynamicOptionOrder(current.options, Math.random, orderById[current.id]);
+			if (lawModule.id.startsWith('custom_')) {
+				void syncCustomDeckFromUserStorage(lawModule.id);
+			}
 		}
 		hintOpen = false;
 	}
@@ -371,6 +378,10 @@
 				if (ok) correct++;
 				userStorage.recordMcqAttempt(id, sel, ok);
 			}
+		}
+		if (lawModule.id.startsWith('custom_')) {
+			const scorePct = sessionIds.length ? pct(correct, sessionIds.length) : 0;
+			void syncCustomDeckFromUserStorage(lawModule.id, scorePct);
 		}
 		userStorage.recordTestHistory({
 			subjectId: lawModule.id,
@@ -650,7 +661,12 @@
 									aria-pressed={userStorage.isBookmarked(current.id)}
 									aria-label={userStorage.isBookmarked(current.id) ? 'Remove bookmark' : 'Bookmark this question'}
 									title="Bookmark"
-									onclick={() => userStorage.toggleBookmark(current.id)}
+									onclick={() => {
+										userStorage.toggleBookmark(current.id);
+										if (lawModule.id.startsWith('custom_')) {
+											void syncCustomDeckFromUserStorage(lawModule.id);
+										}
+									}}
 								>
 									{#if userStorage.isBookmarked(current.id)}<BookmarkCheck class="size-5" />{:else}<Bookmark class="size-5" />{/if}
 								</Button>

@@ -5,6 +5,8 @@ export {
 	loadAllSubjects,
 	loadedSubjectCount,
 	getModule,
+	getSubjectsForSemester,
+	getEffectiveBuiltInSubjects,
 	subjectForItem,
 	CATEGORY_FILTERS,
 	matchesCategory,

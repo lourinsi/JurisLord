@@ -4,6 +4,7 @@
 	import { goto } from '$app/navigation';
 	import { onMount } from 'svelte';
 	import Segmented from '$lib/components/common/Segmented.svelte';
+	import { getSemesterMeta, isArchivedSemester } from '$lib/config/semesters';
 	import { CATEGORY_ACCENT, getModule, modules } from '$lib/data/modules';
 	import { buildIndex, facets, search, searchSubjects, suggest, KIND_LABEL, type DocKind, type SearchHit } from '$lib/search';
 	import { prefs } from '$lib/stores/prefs.svelte';
@@ -91,10 +92,10 @@
 
 {#snippet result(h: SearchHit, showSubject: boolean)}
 	{@const Icon = ICON[h.doc.kind]}
+	{@const s = getModule(h.doc.subjectId)}
 	<a href={hrefFor(h)} class={cn('flex flex-col gap-1.5 border-t px-5 py-4 text-foreground no-underline hover:bg-popover', isLastOpened(h) && 'bg-popover')}>
 		<span class="flex flex-wrap items-center gap-x-1.5 gap-y-1 text-[0.8125rem] text-muted-foreground">
 			{#if showSubject}
-				{@const s = getModule(h.doc.subjectId)}
 				<span class="h-3 w-[3px] rounded-full" style="background:var(--{s ? CATEGORY_ACCENT[s.subjectCategory] : 'border'})"></span>{h.doc.subjectTitle}
 				{#if h.doc.path.length}<span aria-hidden="true">›</span>{/if}
 			{/if}
@@ -102,6 +103,11 @@
 			<span class={cn('ml-1 inline-flex items-center gap-1 rounded-md px-1.5 py-px text-xs font-medium', h.doc.kind === 'subject' ? 'bg-[#DDF4FF] font-bold text-[#1899D6] dark:bg-[#1CB0F6]/20 dark:text-[#66D1FF]' : h.doc.kind === 'case' ? 'bg-red/12 text-red' : h.doc.kind === 'mcq' ? 'bg-blue/12 text-blue' : h.doc.kind === 'essay' ? 'bg-green/12 text-green' : 'bg-muted text-muted-foreground')}>
 				<Icon class="size-3" />{KIND_LABEL[h.doc.kind]}
 			</span>
+			{#if s?.semester && isArchivedSemester(s.semester)}
+				<span class="inline-flex items-center rounded-full border border-[#E5B400]/50 bg-[#FFF5CC] px-2 py-px text-[0.65rem] font-extrabold text-[#946200] uppercase dark:border-[#FFC800]/40 dark:bg-[#FFC800]/15 dark:text-[#FFD633]">
+					{getSemesterMeta(s.semester).shortLabel}
+				</span>
+			{/if}
 			{#if isLastOpened(h)}<span class="ml-auto text-xs font-medium text-green">Last opened</span>{/if}
 		</span>
 		{#if h.doc.kind !== 'mcq'}<span class="font-heading text-[1.125rem] leading-snug font-semibold">{@html h.titleHtml}</span>{/if}
@@ -137,10 +143,16 @@
 					<legend class="label-caps pb-2 text-[0.7rem]">Subject</legend>
 					{#each modules as m (m.id)}
 						{@const n = counts.bySubject.get(m.id) ?? 0}
-						<label class={cn('flex min-h-9 cursor-pointer items-center gap-2.5 text-sm', !n && !subjectsParam.includes(m.id) && 'text-muted-foreground')}>
+						<label class={cn('flex min-h-9 cursor-pointer items-center gap-2 text-sm', !n && !subjectsParam.includes(m.id) && 'text-muted-foreground')}>
 							<input type="checkbox" class="size-4 accent-primary" checked={subjectsParam.includes(m.id)} onchange={() => toggleList('s', subjectsParam, m.id)} />
 							<span class="h-3.5 w-[3px] rounded-full" style="background:var(--{CATEGORY_ACCENT[m.subjectCategory]})"></span>
-							<span class="flex-1">{m.title}</span><span class="text-xs tabular-nums">{n}</span>
+							<span class="flex-1 truncate">{m.title}</span>
+							{#if m.semester && isArchivedSemester(m.semester)}
+								<span class="shrink-0 rounded-full bg-[#FFF5CC] px-1.5 py-px text-[0.6rem] font-extrabold text-[#946200] uppercase dark:bg-[#FFC800]/15 dark:text-[#FFD633]">
+									{getSemesterMeta(m.semester).shortLabel}
+								</span>
+							{/if}
+							<span class="text-xs tabular-nums">{n}</span>
 						</label>
 					{/each}
 				</fieldset>

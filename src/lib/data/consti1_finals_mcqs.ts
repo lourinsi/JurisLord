@@ -5390,9 +5390,9 @@ export const constiFinalsMcqs: McqQuestion[] = [
 		cont: 'Continuing institutionally (Arnault; not inquiries, Neri)',
 		stag: 'Staggered (6-yr terms; 12 every 3 yrs)',
 		explanation:
-			'INDEPENDENT, CONTINUING, AND STAGGERED. Under Article VI, Section 1, the Senate is an independent legislative chamber coordinate with the Executive and Judiciary. Institutionally, it is a continuing body because it is never completely dissolved (Arnault v. Nazareno, 87 Phil. 29)—though note the classic bar caveat that it is NOT continuing as to its day-to-day legislative business, pending bills, and published inquiry rules, which terminate at the end of each Congress (Neri v. Senate, G.R. No. 180643; Garcillano v. House, G.R. No. 170338). Under Sections 2 and 4, Senators serve staggered 6-year terms with 12 Senators (half) elected every 3 years.',
+			'INDEPENDENT, CONTINUING, AND STAGGERED. Under Article VI, Section 1, the Senate is an independent legislative chamber coordinate with the Executive and Judiciary. Institutionally, it is a continuing body because it is never completely dissolved (Arnault v. Nazareno, 87 Phil. 29)—though note the classic bar caveats that (1) it is NOT continuing as to its day-to-day legislative business, pending bills, and published inquiry rules, which terminate at the end of each Congress (Neri v. Senate, G.R. No. 180643; Garcillano v. House, G.R. No. 170338), and (2) under Balag v. Senate (G.R. No. 234608, July 3, 2018), detention for contempt in a Senate legislative inquiry is NOT indefinite and lasts only until the termination of the legislative inquiry. Under Sections 2 and 4, Senators serve staggered 6-year terms with 12 Senators (half) elected every 3 years.',
 		legalBasis:
-			'Art. VI, Secs. 1, 2 & 4, 1987 Constitution; Arnault v. Nazareno (87 Phil. 29); Neri v. Senate (G.R. No. 180643); Garcillano v. House (G.R. No. 170338)'
+			'Art. VI, Secs. 1, 2 & 4, 1987 Constitution; Arnault v. Nazareno (87 Phil. 29); Neri v. Senate (G.R. No. 180643); Garcillano v. House (G.R. No. 170338); Balag v. Senate (G.R. No. 234608, 2018)'
 	}),
 	makeBodyMcq({
 		id: 'consti1:finals:289',

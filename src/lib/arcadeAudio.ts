@@ -1,0 +1,188 @@
+import { prefs } from '$lib/stores/prefs.svelte';
+
+const MUTE_STORAGE_KEY = 'juris_arcade_muted';
+
+let ctx: AudioContext | null = null;
+let mutedCache: boolean | null = null;
+
+function ensureContext(): AudioContext | null {
+	if (typeof window === 'undefined') return null;
+	if (!ctx) {
+		const AudioCtx =
+			window.AudioContext ||
+			(window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+		if (!AudioCtx) return null;
+		ctx = new AudioCtx();
+	}
+	if (ctx.state === 'suspended') {
+		void ctx.resume();
+	}
+	return ctx;
+}
+
+export function getArcadeMuted(): boolean {
+	if (mutedCache !== null) return mutedCache;
+	if (typeof localStorage === 'undefined') return false;
+	try {
+		const stored = localStorage.getItem(MUTE_STORAGE_KEY);
+		if (stored === '1') {
+			mutedCache = true;
+			return true;
+		}
+		if (stored === '0') {
+			mutedCache = false;
+			return false;
+		}
+	} catch {
+		// Ignore storage restrictions
+	}
+	mutedCache = !prefs.value.soundEnabled;
+	return mutedCache;
+}
+
+export function setArcadeMuted(muted: boolean): void {
+	mutedCache = muted;
+	if (typeof localStorage !== 'undefined') {
+		try {
+			localStorage.setItem(MUTE_STORAGE_KEY, muted ? '1' : '0');
+		} catch {
+			// Ignore storage restrictions
+		}
+	}
+}
+
+function getPeakGain(basePeak: number): number {
+	if (getArcadeMuted()) return 0;
+	const volPct = prefs.value.soundVolume > 0 ? prefs.value.soundVolume : 70;
+	return (Math.max(15, Math.min(100, volPct)) / 100) * basePeak;
+}
+
+function scheduleTone(
+	audio: AudioContext,
+	type: OscillatorType,
+	startFreq: number,
+	endFreq: number,
+	startTime: number,
+	duration: number,
+	peakGain: number
+): void {
+	const osc = audio.createOscillator();
+	const gain = audio.createGain();
+	osc.type = type;
+	osc.frequency.setValueAtTime(startFreq, startTime);
+	if (endFreq !== startFreq) {
+		osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), startTime + duration);
+	}
+
+	gain.gain.setValueAtTime(0.0001, startTime);
+	gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.008);
+	gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
+
+	osc.connect(gain);
+	gain.connect(audio.destination);
+	osc.start(startTime);
+	osc.stop(startTime + duration + 0.015);
+}
+
+/** Crisp 8-bit Chrome-Dino / retro upward jump chirp. */
+export function playJump(): void {
+	const peak = getPeakGain(0.16);
+	if (peak <= 0) return;
+	const audio = ensureContext();
+	if (!audio) return;
+
+	const now = audio.currentTime;
+	scheduleTone(audio, 'square', 185, 540, now, 0.095, peak);
+	scheduleTone(audio, 'triangle', 140, 380, now, 0.085, peak * 0.65);
+}
+
+/** Classic 8-bit coin/power-up chime on smashing a right answer (plus fanfare on 5-streak speed up). */
+export function playCollect(tierUp = false): void {
+	const peak = getPeakGain(0.18);
+	if (peak <= 0) return;
+	const audio = ensureContext();
+	if (!audio) return;
+
+	const now = audio.currentTime;
+	if (tierUp) {
+		// 4-note 8-bit speed-up fanfare: C6 -> E6 -> G6 -> C7
+		const fanfare: [number, number, number][] = [
+			[1046.5, 0, 0.075],
+			[1318.51, 0.065, 0.075],
+			[1567.98, 0.13, 0.085],
+			[2093.0, 0.2, 0.22]
+		];
+		for (const [freq, offset, dur] of fanfare) {
+			scheduleTone(audio, 'square', freq, freq, now + offset, dur, peak);
+			scheduleTone(audio, 'triangle', freq * 0.5, freq * 0.5, now + offset, dur, peak * 0.55);
+		}
+		return;
+	}
+
+	// Classic 2-note coin chime: B5 (987.77 Hz) -> E6 (1318.51 Hz)
+	scheduleTone(audio, 'square', 987.77, 987.77, now, 0.07, peak);
+	scheduleTone(audio, 'square', 1318.51, 1318.51, now + 0.065, 0.19, peak);
+	scheduleTone(audio, 'triangle', 659.25, 659.25, now + 0.065, 0.17, peak * 0.5);
+}
+
+/** Subtle 8-bit countdown tick during the last 2 seconds of the Question Flash overlay. */
+export function playCountdownTick(urgent = false): void {
+	const peak = getPeakGain(0.09);
+	if (peak <= 0) return;
+	const audio = ensureContext();
+	if (!audio) return;
+
+	const now = audio.currentTime;
+	const freq = urgent ? 880 : 660;
+	scheduleTone(audio, 'square', freq, freq, now, 0.04, peak);
+}
+
+/** Crisp 8-bit launch whoosh when dismissing Question Flash into the Sprint Wave. */
+export function playSprintLaunch(): void {
+	const peak = getPeakGain(0.14);
+	if (peak <= 0) return;
+	const audio = ensureContext();
+	if (!audio) return;
+
+	const now = audio.currentTime;
+	scheduleTone(audio, 'triangle', 190, 720, now, 0.12, peak);
+	scheduleTone(audio, 'square', 280, 880, now + 0.02, 0.09, peak * 0.65);
+}
+
+/** Gritty low 8-bit objection buzzer when Juris Lord trips on a wrong answer. */
+export function playTrip(): void {
+	const peak = getPeakGain(0.22);
+	if (peak <= 0) return;
+	const audio = ensureContext();
+	if (!audio) return;
+
+	const now = audio.currentTime;
+	scheduleTone(audio, 'square', 175, 118, now, 0.11, peak);
+	scheduleTone(audio, 'square', 124, 78, now + 0.1, 0.17, peak);
+	scheduleTone(audio, 'triangle', 110, 65, now, 0.26, peak * 0.8);
+}
+
+/** Retro 8-bit chomp + descending arcade Game Over sequence. */
+export function playGameOver(): void {
+	const peak = getPeakGain(0.2);
+	if (peak <= 0) return;
+	const audio = ensureContext();
+	if (!audio) return;
+
+	const now = audio.currentTime;
+	// Initial chomp crunch
+	scheduleTone(audio, 'square', 280, 90, now, 0.09, peak * 1.1);
+
+	// Descending 8-bit defeat cadence: G4 -> F#4 -> F4 -> E4 -> C4
+	const notes: [number, number, number][] = [
+		[392.0, 0.1, 0.12],
+		[369.99, 0.22, 0.12],
+		[349.23, 0.34, 0.12],
+		[329.63, 0.46, 0.15],
+		[261.63, 0.61, 0.34]
+	];
+	for (const [freq, offset, dur] of notes) {
+		scheduleTone(audio, 'square', freq, freq * 0.98, now + offset, dur, peak * 0.9);
+		scheduleTone(audio, 'triangle', freq * 0.5, freq * 0.49, now + offset, dur, peak * 0.7);
+	}
+}

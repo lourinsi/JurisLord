@@ -73,7 +73,7 @@ export const r123: RuleChapter = {
 			items: [
 				{ t: 'Institution by complaint directly with the MTC', d: 'For offenses not requiring preliminary investigation, except in chartered cities where the complaint goes to the prosecutor (Rule 110, Sec. 1[b]).', s: 'direct filing with the MTC' },
 				{ t: 'Prosecution by the offended party, a peace officer or a public officer when no prosecutor is available', d: 'Rule 110, Sec. 5, as amended by A.M. No. 02-2-07-SC; OCA Circular No. 39-2002.', s: 'prosecution without a public prosecutor' },
-				{ t: 'Cases not requiring preliminary investigation', d: 'Rule 112, Sec. 8 (as amended in 2005): the prosecutor evaluates; MTC judges no longer conduct preliminary investigation.', s: 'no PI below 4 years, 2 months, 1 day' },
+				{ t: 'Cases not requiring preliminary investigation', d: 'Rule 112, Sec. 8 (as amended in 2005) & DOJ DC No. 15, s. 2024: mandatory full preliminary investigation applies to offenses punishable by at least 6 years and 1 day (superseding old Rule 112\'s 4y 2m 1d); below that threshold, cases undergo summary/expedited investigation or direct filing, and MTC judges no longer conduct preliminary investigation.', s: 'no mandatory full PI below 6 years and 1 day (DOJ DC No. 15, s. 2024)' },
 				{ t: 'Bail as a matter of right before and after conviction', d: 'Rule 114, Sec. 4.', s: 'bail always a matter of right' },
 				{ t: 'Appeal to the RTC, decided on the record and memoranda', d: 'Rule 122, Secs. 2(a) and 9; withdrawal in the RTC before judgment (Sec. 12).', s: 'appeal to RTC on memoranda' }
 			],

@@ -69,7 +69,7 @@ export const r113: RuleChapter = {
 			effect: `Non-service does not void the warrant. Under the 2017 Revised Guidelines, a case is archived if the accused remains at large for six months after delivery of the warrant to the proper peace officer.`,
 			hypo: `A warrant is received by the police on January 5 and served on March 1. The arrest is valid; the 10-day period does not limit the warrant\'s life.`,
 			trap: `Confusing it with a <b>search</b> warrant, which is valid only for 10 days from its date (Rule 126).`,
-			update: `Rules on the Use of Body-Worn Cameras in the Execution of Warrants (A.M. No. 21-06-08-SC, 2021): officers executing arrest warrants use body-worn cameras and an alternative recording device, notify the person that he is being recorded, and submit recordings to the court. Per secondary summaries, failure to use them does not make an arrest unlawful or the evidence inadmissible, but may lead to contempt. OCA Circular No. 265-2023 reports an amendment requiring a report within 10 days from assignment when the warrant is not executed, and a duty of the issuing judge to check the Rule 113, Sec. 4 report.`,
+			update: `Rules on the Use of Body-Worn Cameras in the Execution of Warrants (A.M. No. 21-06-08-SC, 2021): officers executing arrest warrants must use at least <b>one body-worn camera and one alternative recording device</b> (minimum of two devices), notify the person that he is being recorded, and submit recordings to the court. Failure to use them does not make an arrest unlawful or the evidence inadmissible, but may lead to contempt. OCA Circular No. 265-2023 reports an amendment requiring a report within 10 days from assignment when the warrant is not executed, and a duty of the issuing judge to check the Rule 113, Sec. 4 report.`,
 			verify: `Body-worn camera provisions were confirmed only through summaries; read A.M. No. 21-06-08-SC before citing section numbers.`
 		},
 		{
@@ -452,7 +452,7 @@ export const r113: RuleChapter = {
 	],
 	corrections: [
 		{ old: 'Rule 113, Sec. 5 refers to "section 7 of Rule 112."', fix: 'After A.M. No. 05-8-26-SC (2005), the inquest provision is Rule 112, Sec. 6.', source: 'Rule 112 as amended' },
-		{ old: 'No rules on recording the execution of warrants.', fix: 'Rules on the Use of Body-Worn Cameras in the Execution of Warrants (A.M. No. 21-06-08-SC, 2021): recording devices required when executing arrest warrants; per summaries, non-use does not make the arrest unlawful or evidence inadmissible for arrests, but may result in contempt.', source: 'A.M. No. 21-06-08-SC (2021); OCA Circular No. 265-2023' }
+		{ old: 'No rules on recording the execution of warrants.', fix: 'Rules on the Use of Body-Worn Cameras in the Execution of Warrants (A.M. No. 21-06-08-SC, 2021): execution of arrest and search warrants requires at least one body-worn camera and one alternative recording device (minimum of two devices); for arrest warrants, non-use does not make the arrest unlawful or evidence inadmissible, but may result in contempt.', source: 'A.M. No. 21-06-08-SC (2021); OCA Circular No. 265-2023' }
 	],
 	practice: [
 		{ cat: 'A', level: 1, topic: 'Warrantless arrest', q: 'When may a peace officer or private person arrest without a warrant?', a: 'E113.1: in flagrante (Sec. 5[a]); hot pursuit (Sec. 5[b]); escaped prisoner (Sec. 5[c]); accused on bail attempting to leave without permission (Rule 114, Sec. 23); retaking after escape or rescue (Sec. 13).', keys: 'Sec. 5(a)–(c); Rule 114, Sec. 23; Sec. 13' },

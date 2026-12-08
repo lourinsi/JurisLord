@@ -18,6 +18,8 @@ export interface Prefs {
 	soundVolume: number;
 	/** Show the "Take a mock exam or study?" modal when opening a subject. */
 	showSubjectEntryModal: boolean;
+	/** Max MCQ question character limit in Juris Run Arcade (null = no limit). */
+	arcadeMaxQuestionChars: number | null;
 }
 
 const KEY = 'sc_prefs';
@@ -31,7 +33,8 @@ const DEFAULTS: Prefs = {
 	navCollapsed: false,
 	soundEnabled: true,
 	soundVolume: 70,
-	showSubjectEntryModal: true
+	showSubjectEntryModal: true,
+	arcadeMaxQuestionChars: 150
 };
 
 const OPTIONS = {
@@ -52,6 +55,14 @@ function read(): Prefs {
 			if (typeof raw[k] === 'boolean') out[k] = raw[k] as boolean;
 		if (typeof raw.soundVolume === 'number' && Number.isFinite(raw.soundVolume)) {
 			out.soundVolume = Math.max(0, Math.min(100, Math.round(raw.soundVolume)));
+		}
+		if (raw.arcadeMaxQuestionChars === null) {
+			out.arcadeMaxQuestionChars = null;
+		} else if (
+			typeof raw.arcadeMaxQuestionChars === 'number' &&
+			Number.isFinite(raw.arcadeMaxQuestionChars)
+		) {
+			out.arcadeMaxQuestionChars = Math.max(80, Math.min(2000, Math.round(raw.arcadeMaxQuestionChars)));
 		}
 		return out;
 	} catch {

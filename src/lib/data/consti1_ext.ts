@@ -203,7 +203,7 @@ ${table(['Sec.', 'Rule'], [
 ])}
 ${caseCard('Drilon v. Lim (1994)', 'The Secretary of Justice\'s power to review a tax ordinance for legality (Local Government Code, Sec. 187) is supervision, not control: he may declare an ordinance illegal for not following the law, but may not substitute his own judgment on its wisdom.')}
 ${caseCard('Pimentel v. Aguirre (2000)', 'An administrative order withholding ten percent of local governments\' internal revenue allotment violated Art. X, Sec. 6: the just share must be automatically released, and the President\'s supervision does not include the power to withhold it.')}
-${caseCard('Mandanas v. Ochoa (2018)', 'The just share is computed on all national taxes, not only national internal revenue taxes. The Local Government Code\'s narrower base (Sec. 284) was unconstitutional to that extent. Congress fixes the share, but not by excluding national taxes the Constitution includes.')}
+${caseCard('Mandanas v. Ochoa (2018/2019)', 'The LGUs\' just share — now called the <strong>National Tax Allotment (NTA)</strong>, replacing the old Internal Revenue Allotment (IRA) — is computed from <strong>all national taxes</strong> (including customs duties), not merely national internal revenue taxes. The Local Government Code\'s narrower base (Sec. 284) was unconstitutional to that extent. Congress fixes the share, but not by excluding national taxes the Constitution includes.')}
 
 <h3 class="sg-h3" id="art10-term-limits">Term of office and the three-term limit (Secs. 8–9)</h3>
 ${table(['Sec.', 'Rule'], [

@@ -107,9 +107,9 @@ export const r111: RuleChapter = {
 			exceptions: `Tiu notes that the doctrine may apply to a prior administrative case that is civil in nature (San Miguel Properties v. Perez, 2013 — HLURB specific-performance case).`,
 			effect: `The criminal action is suspended, not dismissed (Yap v. Paras, in Tiu, p. 64). A prejudicial question is also a ground to suspend arraignment (Rule 116, Sec. 11[a]).`,
 			cases: `${caseLink('pimentel', 'Pimentel v. Pimentel (2010)')}; ${caseLink('san-miguel-properties', 'San Miguel Properties v. Perez (2013)')}.`,
-			hypo: `X is charged with bigamy; earlier, X had filed a civil action to declare his first marriage void for lack of a marriage license. X petitions to suspend the bigamy case. Whether a prior void-marriage case is a prejudicial question to bigamy is a recurring exam issue; check the current doctrine on bigamy and the need for a judicial declaration of nullity before remarriage (Family Code Art. 40) before answering.`,
+			hypo: `X is charged with bigamy; earlier, X had filed a civil action to declare his first marriage void for lack of a marriage license. Under <i>Pulido v. People</i> (G.R. No. 220149, July 27, 2021, En Banc; abandoning <i>Mercado v. Tan</i> and <i>Tenebro</i>), a prior judicial declaration of absolute nullity under Family Code Art. 40 is <b>not required</b> to raise the void <i>ab initio</i> nature of a prior marriage as a valid defense in a criminal prosecution for bigamy.`,
 			trap: `The petition is filed in the <b>criminal</b> case, not the civil case — and only up to the time the prosecution rests.`,
-			verify: `The bigamy illustration depends on substantive criminal-law doctrine not covered in Tiu's Rule 111 notes.`
+			verify: `Controlled by Pulido v. People (G.R. No. 220149, July 27, 2021, En Banc): a void ab initio prior marriage may be collaterally raised as a defense in bigamy without a prior Art. 40 judicial declaration of nullity.`
 		},
 		{
 			n: '7',

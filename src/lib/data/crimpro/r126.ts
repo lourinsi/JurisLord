@@ -44,7 +44,7 @@ export const r126: RuleChapter = {
 			plain: `File where the crime was committed; for compelling reasons stated in the application, any court in the judicial region of the crime or of the place of enforcement. Once a criminal case is filed, only in the court where it is pending.`,
 			reqs: `For (b): compelling reasons stated in the application.`,
 			who: `Applicant (usually a law enforcement officer); judge.`,
-			exceptions: `Special courts with warrants enforceable outside their territory: (1) Executive and Vice-Executive Judges of the Manila and Quezon City RTCs, on applications by the PNP, NBI and certain task forces personally endorsed by their heads, for heinous crimes, illegal gambling, illegal firearms, dangerous drugs, IP Code, AMLA and customs violations (A.M. No. 99-10-09-SC; A.M. No. 03-8-02-SC, Sec. 12 — expressly an exception to Rule 126, Sec. 2; Marimla v. People, 2009); (2) Special Commercial Courts of Quezon City, Manila, Makati and Pasig for IP writs of search and seizure, enforceable nationwide (A.M. No. 10-3-10-SC); (3) Cybercrime Courts of Quezon City, Manila, Makati and Pasig for RA 10175 warrants, enforceable nationwide (A.M. No. 03-03-03-SC, as amended).`,
+			exceptions: `Special courts with warrants enforceable outside their territory: (1) <b>Revoked historical exception:</b> The old special nationwide search-warrant authority of the Executive and Vice-Executive Judges of the Manila and Quezon City RTCs (formerly under A.M. No. 99-10-09-SC; A.M. No. 03-8-02-SC, Sec. 12; <i>Marimla v. People</i>, 2009) was <b>revoked by A.M. No. 21-06-08-SC (2021)</b> (<i>Rules on the Use of Body-Worn Cameras in the Execution of Warrants</i>) — search warrant applications now generally follow Rule 126, Sec. 2 territorial jurisdiction rules; (2) Special Commercial Courts of Quezon City, Manila, Makati and Pasig for IP writs of search and seizure, enforceable nationwide (A.M. No. 10-3-10-SC); (3) Designated Cybercrime Courts for RA 10175 cybercrime warrants, enforceable nationwide (A.M. No. 17-11-03-SC).`,
 			effect: `Improper venue is not jurisdictional because the application is not a criminal action; it is waived if not raised in the first motion to quash (omnibus motion rule) (Pilipinas Shell v. Romars, 2015).`,
 			cases: `${caseLink('pilipinas-shell', 'Pilipinas Shell v. Romars (2015)')}; Marimla v. People (2009, in Tiu).`,
 			hypo: `Drugs are being sold from a house in Cebu City. Police apply in a Cebu City RTC — proper under (a). If they fear a leak in Cebu City, they may apply in any RTC in Region VII, stating that reason (b).`,
@@ -140,8 +140,8 @@ export const r126: RuleChapter = {
 			plain: `Deliver the seized property and a sworn inventory to the issuing judge at once. After 10 days, the judge checks for a return and compliance with the receipt rule. Violations are contempt.`,
 			when: `Forthwith (delivery); 10 days after issuance (judge checks).`,
 			effect: `Contempt of court for violations.`,
-			update: `The Rules on the Use of Body-Worn Cameras in the Execution of Warrants (A.M. No. 21-06-08-SC, 2021) also cover search warrants: per summaries, officers record the search with body-worn and alternative recording devices and submit the recordings to the issuing court.`,
-			verify: `Read A.M. No. 21-06-08-SC for the effect of failing to record a search on the admissibility of the evidence — summaries differ, and arrests are treated separately under Rule 113.`
+			update: `The Rules on the Use of Body-Worn Cameras in the Execution of Warrants (A.M. No. 21-06-08-SC, 2021) require officers executing search and arrest warrants to use at least <b>one body-worn camera and one alternative recording device</b> (minimum of two devices) and submit the recordings to the issuing court. It also revoked the special nationwide search-warrant authority previously granted to Manila and Quezon City RTC Executive Judges.`,
+			verify: `Under A.M. No. 21-06-08-SC, unjustified failure to use body-worn cameras or alternative recording devices in executing a search warrant renders the seized evidence inadmissible (unlike arrest warrants, where non-use does not invalidate the arrest but may result in contempt).`
 		},
 		{
 			n: '13',
@@ -665,12 +665,12 @@ export const r126: RuleChapter = {
 		{ old: 'Moving-vehicle searches liberally allowed on information received.', fix: 'A solitary, unverified tip does not supply probable cause to search a moving vehicle or its passengers; corroborating, personally observed facts are required.', source: 'People v. Sapla, G.R. No. 244045, June 16, 2020 (En Banc)' },
 		{ old: 'No specific rule on searches in public transport.', fix: 'Reasonable, minimally intrusive searches of public transport passengers and their bags are valid; the Court laid down guidelines.', source: 'Saluday v. People, G.R. No. 215305, April 3, 2018 (En Banc)' },
 		{ old: 'Cybercrime search warrants issued by designated cybercrime courts (A.M. No. 03-03-03-SC).', fix: 'The Rule on Cybercrime Warrants (A.M. No. 17-11-03-SC, 2018) created warrants to disclose, intercept, search, seize and examine computer data.', source: 'A.M. No. 17-11-03-SC (verify details)' },
-		{ old: 'No rule on recording the execution of search warrants.', fix: 'Body-worn and alternative recording devices are required when executing warrants; the effect of non-use on admissibility should be read from the issuance itself.', source: 'A.M. No. 21-06-08-SC (2021) (verify)' }
+		{ old: 'No rule on recording the execution of search warrants; Manila and QC RTC Executive Judges could issue nationwide search warrants (A.M. No. 99-10-09-SC; A.M. No. 03-8-02-SC, Sec. 12).', fix: 'Execution of arrest and search warrants requires at least one body-worn camera and one alternative recording device (minimum of two devices). It also revoked the special nationwide search-warrant authority of Manila and Quezon City RTC Executive Judges; search warrants now generally follow territorial jurisdiction rules.', source: 'A.M. No. 21-06-08-SC (2021)' }
 	],
 	practice: [
 		{ cat: 'A', level: 1, topic: 'Property', q: 'What personal property may be the subject of a search warrant?', a: 'E126.1.', keys: 'Sec. 3' },
 		{ cat: 'A', level: 1, topic: 'Requisites', q: 'What are the requisites for the issuance of a search warrant?', a: 'E126.2.', keys: 'Sec. 4; Art. III, Sec. 2' },
-		{ cat: 'A', level: 2, topic: 'Venue', q: 'Where may an application for a search warrant be filed? State the exceptions.', a: 'Sec. 2: court where the crime was committed; for compelling reasons, any court in the judicial region of the crime or of enforcement; if a case is filed, only the court where it is pending. Exceptions: Manila and QC executive judges (A.M. 99-10-09-SC; A.M. 03-8-02-SC); Special Commercial Courts for IP writs; Cybercrime Courts.', keys: 'Sec. 2; A.M. No. 03-8-02-SC' },
+		{ cat: 'A', level: 2, topic: 'Venue', q: 'Where may an application for a search warrant be filed? State the exceptions.', a: 'Sec. 2: court where the crime was committed; for compelling reasons, any court in the judicial region of the crime or of enforcement; if a case is filed, only the court where it is pending. Note: A.M. No. 21-06-08-SC (2021) revoked the old special nationwide search-warrant authority of Manila and QC RTC Executive Judges (search warrants now generally follow territorial jurisdiction rules). Remaining special-court rules: Special Commercial Courts for IP writs (A.M. No. 10-3-10-SC) and Cybercrime Courts (A.M. No. 17-11-03-SC).', keys: 'Sec. 2; A.M. No. 21-06-08-SC' },
 		{ cat: 'A', level: 2, topic: 'Warrantless searches', q: 'Enumerate the recognized warrantless searches and briefly explain each.', a: 'E126.4.', keys: 'strict construction; probable cause' },
 		{ cat: 'A', level: 3, topic: 'Plain view', q: 'What are the requisites of the plain view doctrine?', a: 'E126.5.', keys: 'Fajardo' },
 		{ cat: 'A', level: 3, topic: 'Consent', q: 'When is consent to a warrantless search valid?', a: 'E126.6.', keys: 'Luz; Aruta' },
@@ -778,7 +778,7 @@ export const r126: RuleChapter = {
 	],
 	memorize: [
 		'Search warrant: written order, People, signed by judge, to peace officer, search for personal property, bring to court (Sec. 1)',
-		'Venue: where crime committed; region (compelling reasons); court of pending case; special courts — Manila/QC executive judges, IP and cybercrime courts (Sec. 2)',
+		'Venue: where crime committed; region (compelling reasons); court of pending case; Manila/QC EJ nationwide authority revoked by A.M. No. 21-06-08-SC (2021) — IP and cybercrime courts retain special rules (Sec. 2)',
 		'Property: subject · fruits · means (Sec. 3)',
 		'Requisites: probable cause · one offense · judge personally · searching examination in writing under oath · particular description (Secs. 4–5)',
 		'Execution: knock and announce (Sec. 7) · occupant/family or two local witnesses (Sec. 8) · daytime unless directed (Sec. 9) · 10 days (Sec. 10) · receipt (Sec. 11) · inventory and return (Sec. 12)',
@@ -816,7 +816,7 @@ export const r126: RuleChapter = {
 	],
 	sheet: [
 		'<b>Definition (Sec. 1):</b> written · People · judge-signed · to peace officer · personal property · bring to court. Not a criminal action (Pilipinas Shell).',
-		'<b>Venue (Sec. 2):</b> place of crime · region (compelling reasons) · pending-case court only · special courts (Manila/QC EJs; IP; cybercrime).',
+		'<b>Venue (Sec. 2):</b> place of crime · region (compelling reasons) · pending-case court only · Manila/QC EJ nationwide authority revoked (A.M. No. 21-06-08-SC, 2021); IP & cybercrime courts.',
 		'<b>Requisites (Secs. 3–6):</b> subject/fruits/means · probable cause · one offense · judge personally · searching Q&A in writing under oath (Bache; Silva) · particular description (Uy; Francisco; Yao; severable).',
 		'<b>Execution (Secs. 7–12):</b> announce then break · occupant or 2 local witnesses · daytime · 10 days · receipt · sworn inventory · judge checks return in 10 days · contempt.',
 		'<b>Sec. 13:</b> arrest first, then search person and place of arrest (Nolasco). <b>Sec. 14:</b> quash/suppress in court of the case.',

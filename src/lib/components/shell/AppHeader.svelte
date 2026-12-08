@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { Bookmark, BookOpen, ChevronDown, Flame, Home, Menu, Moon, Search, SlidersHorizontal, Sun, Volume2, VolumeX, X } from '@lucide/svelte';
+	import { Bookmark, BookOpen, ChevronDown, Flame, Gamepad2, Home, Menu, Moon, Search, SlidersHorizontal, Sun, Volume2, VolumeX, X } from '@lucide/svelte';
 	import { Popover, Dialog as DialogPrimitive } from 'bits-ui';
 	import { page } from '$app/state';
 	import Mascot from '$lib/components/Mascot.svelte';
@@ -78,6 +78,9 @@
 			</Popover.Root>
 			<a href="/saved" class={navLink(path.startsWith('/saved'))} aria-current={path.startsWith('/saved') ? 'page' : undefined}>
 				<Bookmark class="size-4" strokeWidth={2.5} /> Saved
+			</a>
+			<a href="/arcade" class={navLink(path.startsWith('/arcade'))} aria-current={path.startsWith('/arcade') ? 'page' : undefined}>
+				<Gamepad2 class="size-4 text-[#CE82FF]" strokeWidth={2.5} /> Arcade
 			</a>
 			<a href="/exam-day" class={navLink(path.startsWith('/exam-day'))} aria-current={path.startsWith('/exam-day') ? 'page' : undefined}>
 				<Flame class="size-4 text-[#FF9600]" strokeWidth={2.5} /> Exam day
@@ -166,6 +169,7 @@
 			</div>
 			<a href="/" onclick={() => (menuOpen = false)} class={cn(navLink(path === '/'), 'h-11')}><Home class="size-4" /> Home</a>
 			<a href="/saved" onclick={() => (menuOpen = false)} class={cn(navLink(path.startsWith('/saved')), 'h-11')}><Bookmark class="size-4" /> Saved</a>
+			<a href="/arcade" onclick={() => (menuOpen = false)} class={cn(navLink(path.startsWith('/arcade')), 'h-11')}><Gamepad2 class="size-4 text-[#CE82FF]" /> Arcade</a>
 			<a href="/exam-day" onclick={() => (menuOpen = false)} class={cn(navLink(path.startsWith('/exam-day')), 'h-11')}><Flame class="size-4 text-[#FF9600]" /> Exam day</a>
 			<a href="/settings" onclick={() => (menuOpen = false)} class={cn(navLink(path.startsWith('/settings')), 'h-11')}><SlidersHorizontal class="size-4" /> Settings</a>
 			<p class="label-caps mt-4 px-3 pb-1">Subjects</p>

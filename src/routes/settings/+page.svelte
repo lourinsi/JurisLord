@@ -73,6 +73,7 @@
 		{ id: 'appearance', label: 'Appearance' },
 		{ id: 'sound', label: 'Sound' },
 		{ id: 'reading', label: 'Reading' },
+		{ id: 'arcade', label: 'Arcade (Juris Run)' },
 		{ id: 'labels', label: 'Highlight labels' },
 		{ id: 'search', label: 'Search' },
 		{ id: 'data', label: 'Your data' }
@@ -178,6 +179,30 @@
 			<div class={row}>
 				<label for="subject-entry-modal" class={what}><span class="text-[0.9375rem] font-medium">Show subject welcome modal</span><span class="text-[0.8125rem] text-muted-foreground">Asks whether to take the mock exam or study when opening a subject.</span></label>
 				<Switch id="subject-entry-modal" checked={prefs.value.showSubjectEntryModal} onCheckedChange={(v) => prefs.set('showSubjectEntryModal', v)} />
+			</div>
+		</section>
+
+		<section id="arcade" aria-labelledby="h-arcade" class="scroll-mt-20 overflow-hidden rounded-3xl border-2 border-b-4 border-slate-200 bg-card dark:border-[#2B434E]">
+			<h2 id="h-arcade" class="border-b-2 border-slate-100 px-5 py-4 text-[1.0625rem] font-extrabold dark:border-[#2B434E]">Arcade (Juris Run)</h2>
+			<div class={row}>
+				<div class={what}>
+					<span class="text-[0.9375rem] font-extrabold">Max MCQ question length</span>
+					<span class="text-[0.8125rem] font-semibold text-muted-foreground">
+						Limits Juris Run MCQs to short stems ({prefs.value.arcadeMaxQuestionChars === null ? 'No Limit' : `≤ ${prefs.value.arcadeMaxQuestionChars} characters`}; default ≤ 150 characters).
+					</span>
+				</div>
+				<Segmented
+					label="Max MCQ question length"
+					value={prefs.value.arcadeMaxQuestionChars === null ? 'all' : String(prefs.value.arcadeMaxQuestionChars)}
+					onchange={(v: string) => prefs.set('arcadeMaxQuestionChars', v === 'all' ? null : Number(v))}
+					options={[
+						{ value: '120', label: '≤ 120c' },
+						{ value: '150', label: '≤ 150c' },
+						{ value: '180', label: '≤ 180c' },
+						{ value: '240', label: '≤ 240c' },
+						{ value: 'all', label: 'No Cap' }
+					]}
+				/>
 			</div>
 		</section>
 

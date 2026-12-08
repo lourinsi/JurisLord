@@ -522,9 +522,9 @@
 				maxLen = o.waveItem.label.length;
 			}
 		}
-		if (maxLen >= 90) return 0.78;
-		if (maxLen >= 55) return 0.85;
-		if (maxLen >= 34) return 0.92;
+		if (maxLen >= 90) return 0.88;
+		if (maxLen >= 55) return 0.92;
+		if (maxLen >= 34) return 0.96;
 		return 1.0;
 	}
 
@@ -579,27 +579,27 @@
 		return Math.max(safeMinGap, Math.round(baseGap * jitterFactor));
 	}
 
-	/** Gradual speed ramp every 4 correct answers, capped at a comfortable, playable 1.65x. */
+	/** Gradual speed ramp every 4 correct answers, capped at a crisp 1.5x Chrome-Dino max. */
 	function computeTierSpeed(correctCount: number): { mult: number; label: string } {
 		if (correctCount >= 16) {
-			return { mult: 1.65, label: '1.65X MAX SPEED' };
+			return { mult: 1.5, label: '1.5X MAX SPEED' };
 		}
 		if (correctCount >= 12) {
 			return {
-				mult: Math.min(1.62, 1.48 + (correctCount - 12) * 0.03),
-				label: '1.5X SPEED'
+				mult: Math.min(1.48, 1.38 + (correctCount - 12) * 0.025),
+				label: '1.4X SPEED'
 			};
 		}
 		if (correctCount >= 8) {
 			return {
-				mult: 1.3 + (correctCount - 8) * 0.03,
-				label: '1.3X SPEED'
+				mult: 1.26 + (correctCount - 8) * 0.025,
+				label: '1.26X SPEED'
 			};
 		}
 		if (correctCount >= 4) {
 			return {
-				mult: 1.15 + (correctCount - 4) * 0.025,
-				label: '1.15X SPEED'
+				mult: 1.14 + (correctCount - 4) * 0.025,
+				label: '1.14X SPEED'
 			};
 		}
 		return {
@@ -669,7 +669,7 @@
 			: 140;
 		engine.nextSpawnGap = rollNextSpawnGap(
 			engine.logicalW,
-			(engine.logicalW < 580 ? 185 : 235) * engine.speedMultiplier,
+			(engine.logicalW < 580 ? 255 : 325) * engine.speedMultiplier,
 			140,
 			firstQueuePlateW
 		);
@@ -830,19 +830,19 @@
 
 		if (engine.isGrounded) {
 			engine.isGrounded = false;
-			engine.playerVy = 695; // strong Chrome-Dino jump impulse tuned for GROUND_Y=272 headroom
+			engine.playerVy = 635; // snappy Chrome-Dino vertical pop paired with brisk horizontal pace
 			engine.jumpHoldTimer = 0;
 			engine.jumpBufferTimer = 0;
 			playJump();
 		} else {
-			engine.jumpBufferTimer = 0.11;
+			engine.jumpBufferTimer = 0.14;
 		}
 	}
 
 	function triggerJumpRelease() {
 		engine.jumpHeld = false;
-		if (phase === 'playing' && !engine.isGrounded && engine.playerVy > 250) {
-			engine.playerVy = 250;
+		if (phase === 'playing' && !engine.isGrounded && engine.playerVy > 340) {
+			engine.playerVy = 340;
 		}
 	}
 
@@ -949,8 +949,8 @@
 		const w = engine.logicalW;
 		const playerBaseX = getPlayerBaseX(w);
 
-		// ~30% gentler starting speed (235 px/s desktop, 185 px/s compact mobile), eased softly on long MCQ options
-		const baseRunPxPerSec = w < 580 ? 185 : 235;
+		// Brisk Chrome-Dino horizontal speed (325 px/s desktop, 255 px/s compact mobile) for wide horizontal jump arcs
+		const baseRunPxPerSec = w < 580 ? 255 : 325;
 		const stumbleFactor = engine.stumbleSlowTimer > 0 ? 0.58 : 1.0;
 		const readEaseFactor =
 			phase === 'playing'
@@ -1079,17 +1079,17 @@
 			if (peb.x < -20) peb.x += w + 120;
 		}
 
-		// Player vertical jump physics (variable height + fast drop)
+		// Player vertical jump physics (snappy Chrome-Dino arc + fast drop)
 		if (!engine.isGrounded) {
-			if (engine.jumpHeld && engine.playerVy > 0 && engine.jumpHoldTimer < 0.22) {
+			if (engine.jumpHeld && engine.playerVy > 0 && engine.jumpHoldTimer < 0.18) {
 				engine.jumpHoldTimer += dt;
-				engine.playerVy -= 1450 * dt;
+				engine.playerVy -= 1500 * dt;
 			} else if (engine.fastDrop) {
 				engine.playerVy -= 5600 * dt;
 			} else if (engine.playerVy > 0) {
-				engine.playerVy -= 2950 * dt;
+				engine.playerVy -= 2900 * dt;
 			} else {
-				engine.playerVy -= 2550 * dt;
+				engine.playerVy -= 2750 * dt;
 			}
 
 			engine.playerY += engine.playerVy * dt;
@@ -1101,7 +1101,7 @@
 
 				if (engine.jumpBufferTimer > 0) {
 					engine.isGrounded = false;
-					engine.playerVy = 695;
+					engine.playerVy = 635;
 					engine.jumpHoldTimer = 0;
 					engine.jumpBufferTimer = 0;
 					playJump();
@@ -1144,11 +1144,11 @@
 			}
 		}
 
-		// Compact low-profile obstacle movement & tight Chrome-Dino collision checks
+		// Compact low-profile obstacle movement & forgiving trap-clearance collision checks
 		const playerActualX = playerBaseX + engine.playerSurgeOffset;
-		const pLeft = playerActualX + 14;
-		const pRight = playerActualX + 40;
-		const pBottom = GROUND_Y - engine.playerY - 4;
+		const pLeft = playerActualX + 15;
+		const pRight = playerActualX + 39;
+		const pBottom = GROUND_Y - engine.playerY - 6;
 		const pTop = GROUND_Y - engine.playerY - 50;
 
 		for (let i = engine.obstacles.length - 1; i >= 0; i--) {
@@ -1156,9 +1156,9 @@
 			obs.x -= activeScrollSpeed * dt;
 
 			if (!obs.resolved) {
-				// Tight low-profile hitbox (26px wide x 28px tall for traps; 36px x 33px for targets)
-				const halfHitW = obs.isTarget ? 18 : 13;
-				const hitHeight = obs.isTarget ? 33 : 28;
+				// Forgiving hitbox (22px wide x 25px tall for traps; 38px x 34px for targets)
+				const halfHitW = obs.isTarget ? 19 : 11;
+				const hitHeight = obs.isTarget ? 34 : 25;
 				const sLeft = obs.x - halfHitW;
 				const sRight = obs.x + halfHitW;
 				const sTop = GROUND_Y - hitHeight;
@@ -2367,7 +2367,7 @@
 		</div>
 
 		<span class="inline-flex items-center gap-1.5 text-xs font-extrabold tracking-wide text-muted-foreground uppercase">
-			<Zap class="size-3.5 text-[#FF9600]" strokeWidth={2.5} /> Smooth ramp every 4 terms (up to 1.65x Max!)
+			<Zap class="size-3.5 text-[#FF9600]" strokeWidth={2.5} /> Smooth ramp every 4 answers (up to 1.5x Max!)
 		</span>
 	</div>
 

@@ -347,7 +347,7 @@
 					</span>
 				</div>
 				<p class="max-w-xl text-base leading-relaxed font-semibold text-muted-foreground">
-					{activeSemMeta.label} is live! Upload your reviewers for instant custom mock exams, sprint through Juris Run, or open the 1st Semester archive folder below.
+					{activeSemMeta.label} is live! Upload your reviewers for instant custom mock exams, jump into Juris Arcade, or open the 1st Semester archive folder below.
 				</p>
 			</div>
 		{/if}
@@ -567,7 +567,7 @@
 							href="/arcade"
 							class="inline-flex h-11 items-center gap-2 rounded-2xl border-2 border-slate-200 border-b-4 bg-white px-4 text-xs font-extrabold tracking-wide text-slate-700 uppercase no-underline transition-all hover:border-[#CE82FF] hover:bg-[#F3E8FF]/60 hover:text-[#8930C9] active:translate-y-0.5 active:border-b-2 dark:border-[#2B434E] dark:bg-[#1A2C34] dark:text-slate-200 dark:hover:border-[#CE82FF]/60 dark:hover:text-[#DDA6FF]"
 						>
-							<Gamepad2 class="size-4 text-[#CE82FF]" strokeWidth={2.5} /> Play Juris Run
+							<Gamepad2 class="size-4 text-[#CE82FF]" strokeWidth={2.5} /> Open Juris Arcade
 						</a>
 					</div>
 				</div>

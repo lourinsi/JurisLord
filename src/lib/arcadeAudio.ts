@@ -4,6 +4,20 @@ const MUTE_STORAGE_KEY = 'juris_arcade_muted';
 
 let ctx: AudioContext | null = null;
 let mutedCache: boolean | null = null;
+const activeOscillators = new Set<OscillatorNode>();
+
+/** Immediately silences any currently scheduled 8-bit oscillators (useful on route unmount). */
+export function silenceArcadeAudio(): void {
+	for (const osc of activeOscillators) {
+		try {
+			osc.stop();
+			osc.disconnect();
+		} catch {
+			// Ignore already-stopped oscillators
+		}
+	}
+	activeOscillators.clear();
+}
 
 function ensureContext(): AudioContext | null {
 	if (typeof window === 'undefined') return null;
@@ -80,6 +94,16 @@ function scheduleTone(
 
 	osc.connect(gain);
 	gain.connect(audio.destination);
+	activeOscillators.add(osc);
+	osc.onended = () => {
+		activeOscillators.delete(osc);
+		try {
+			osc.disconnect();
+			gain.disconnect();
+		} catch {
+			// Ignore cleanup errors
+		}
+	};
 	osc.start(startTime);
 	osc.stop(startTime + duration + 0.015);
 }
@@ -185,4 +209,57 @@ export function playGameOver(): void {
 		scheduleTone(audio, 'square', freq, freq * 0.98, now + offset, dur, peak * 0.9);
 		scheduleTone(audio, 'triangle', freq * 0.5, freq * 0.49, now + offset, dur, peak * 0.7);
 	}
+}
+
+/** High-energy 8-bit critical hit impact + Motion to Quash granted slash burst. */
+export function playCrit(): void {
+	const peak = getPeakGain(0.22);
+	if (peak <= 0) return;
+	const audio = ensureContext();
+	if (!audio) return;
+
+	const now = audio.currentTime;
+	// Rapid 8-bit power-slash sweep + heavy bass thump
+	scheduleTone(audio, 'square', 523.25, 1567.98, now, 0.085, peak);
+	scheduleTone(audio, 'triangle', 160, 62, now, 0.14, peak * 1.05);
+
+	// Sparkling critical hit arpeggio: G5 -> C6 -> E6 -> G6 -> C7
+	const sparkle: [number, number, number][] = [
+		[783.99, 0.07, 0.055],
+		[1046.5, 0.115, 0.055],
+		[1318.51, 0.16, 0.06],
+		[1567.98, 0.21, 0.07],
+		[2093.0, 0.27, 0.22]
+	];
+	for (const [freq, offset, dur] of sparkle) {
+		scheduleTone(audio, 'square', freq, freq, now + offset, dur, peak * 0.85);
+		scheduleTone(audio, 'triangle', freq * 0.5, freq * 0.5, now + offset, dur, peak * 0.55);
+	}
+}
+
+/** Triumphant 8-bit Pokémon-style boss victory fanfare ("CASE DISMISSED!"). */
+export function playVictory(): void {
+	const peak = getPeakGain(0.2);
+	if (peak <= 0) return;
+	const audio = ensureContext();
+	if (!audio) return;
+
+	const now = audio.currentTime;
+	// Classic upbeat 8-bit victory cadence: C5 -> E5 -> G5 -> C6 (triplets) -> G5 -> A5 -> B5 -> C6!
+	const melody: [number, number, number][] = [
+		[523.25, 0.0, 0.09],
+		[659.25, 0.095, 0.09],
+		[783.99, 0.19, 0.09],
+		[1046.5, 0.29, 0.18],
+		[783.99, 0.49, 0.09],
+		[880.0, 0.59, 0.09],
+		[987.77, 0.69, 0.1],
+		[1046.5, 0.8, 0.36]
+	];
+	for (const [freq, offset, dur] of melody) {
+		scheduleTone(audio, 'square', freq, freq, now + offset, dur, peak * 0.88);
+		scheduleTone(audio, 'triangle', freq * 0.5, freq * 0.5, now + offset, dur, peak * 0.6);
+	}
+	// Final bright fifth harmony on the last chord
+	scheduleTone(audio, 'square', 1567.98, 1567.98, now + 0.8, 0.34, peak * 0.45);
 }

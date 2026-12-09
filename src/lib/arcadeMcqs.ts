@@ -5,6 +5,7 @@ import {
 } from '$lib/config/semesters';
 import { getEffectiveBuiltInSubjects, loadSubject } from '$lib/data/modules';
 import { loadKitForSubject } from '$lib/kit-registry.svelte';
+import type { CustomMockDeck } from '$lib/localMockDecks';
 import { resolveCorrectIndex } from '$lib/mcq';
 import { userStorage } from '$lib/stores/storage.svelte';
 import { isComboMcq, isTrueFalseMcq, mcqMatchesTopic } from '$lib/topics';
@@ -390,6 +391,85 @@ export async function loadArcadeMcqsForPack(
 	topicFilters.sort((a, b) => groupRank[a.group] - groupRank[b.group]);
 
 	return { cards, subjectOptions, topicFilters };
+}
+
+/**
+ * Converts a locally saved IndexedDB `CustomMockDeck` into `ArcadeMcqCard[]`
+ * so Juris Clash (and future arcade games) can battle with custom uploaded mock exams.
+ */
+export function customDeckToArcadeCards(
+	deck: CustomMockDeck,
+	category: ArcadeCategory = 'Constitutional Law'
+): ArcadeMcqCard[] {
+	const out: ArcadeMcqCard[] = [];
+	const seen = new Set<string>();
+
+	for (const q of deck.questions) {
+		if (!q || seen.has(q.id)) continue;
+		const cleanOptions = (q.options ?? []).map((o) => String(o ?? '').trim()).filter(Boolean);
+		if (cleanOptions.length < 2) continue;
+		seen.add(q.id);
+
+		const safeCorrectIndex = Math.max(
+			0,
+			Math.min(
+				cleanOptions.length - 1,
+				resolveCorrectIndex({
+					options: q.options,
+					correctIndex: q.correctIndex,
+					key: q.key
+				})
+			)
+		);
+
+		const comboDetected =
+			cleanOptions.length >= 6 &&
+			cleanOptions
+				.slice(3)
+				.some((opt) =>
+					/\b(a\s+and\s+b|a,\s*b,\s*and\s*c|are\s+true|none\s+of\s+the\s+above)\b/i.test(opt)
+				);
+
+		const comboStatements = comboDetected
+			? cleanOptions
+					.slice(0, 3)
+					.map((opt, idx) => `(${String.fromCharCode(97 + idx)}) ${stripLeadingOptionLetter(opt)}`)
+			: [];
+
+		const trueFalse =
+			cleanOptions.length === 2 ||
+			(cleanOptions.length === 2 &&
+				cleanOptions.every((o) => /^(true|false|yes|no)$/i.test(o)));
+		const letterRef = !comboDetected && hasLetterReferenceOption(cleanOptions);
+		const positionalSummary = cleanOptions.some(isSummaryPositionalOption);
+
+		out.push({
+			source: 'mcq',
+			id: q.id,
+			subjectId: deck.id,
+			subjectTitle: deck.title,
+			category,
+			topicId: q.topicId || 'custom',
+			topicName: q.topic || deck.title,
+			topic: q.topic || deck.title,
+			question: q.question.trim(),
+			options: cleanOptions,
+			optionExplanations: q.optionExplanations,
+			correctIndex: safeCorrectIndex,
+			explanation: q.explanation?.trim() ?? '',
+			legalBasis: q.legalBasis?.trim(),
+			hint: q.hint?.trim(),
+			tag: q.tag,
+			baseWeight: 1,
+			isTrueFalse: trueFalse,
+			isCombo: comboDetected,
+			comboStatements,
+			hasLetterRef: letterRef,
+			hasPositionalSummary: positionalSummary
+		});
+	}
+
+	return out;
 }
 
 export function getTermCardsForPack(

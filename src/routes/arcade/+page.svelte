@@ -13,8 +13,11 @@
 		Zap
 	} from '@lucide/svelte';
 	import Breadcrumbs from '$lib/components/common/Breadcrumbs.svelte';
+	import { ACTIVE_SEMESTER, getSemesterMeta } from '$lib/config/semesters';
 	import {
 		BOSS_BY_CATEGORY,
+		getEffectiveArcadeBosses,
+		getEffectiveArcadeTerms,
 		type ArcadePack,
 		type BossProfile
 	} from '$lib/data/arcadeTerms';
@@ -25,6 +28,7 @@
 		computeCardLikelihood,
 		countMatchingTopicItems,
 		getCardEffectiveWeight,
+		getEffectiveArcadeMcqSemester,
 		isMockOrFinalsMcq,
 		loadArcadeMcqsForPack,
 		SUBJECT_MAIN_LABELS,
@@ -202,13 +206,18 @@
 		return measureCanvas.getContext('2d');
 	}
 
-	const ALL_BOSSES: BossProfile[] = [
-		BOSS_BY_CATEGORY['Constitutional Law'],
-		BOSS_BY_CATEGORY['Criminal Law'],
-		BOSS_BY_CATEGORY['Civil Law (PFR & ObliCon)'],
-		BOSS_BY_CATEGORY['Criminal Procedure'],
-		BOSS_BY_CATEGORY['StatCon & Legal Maxims']
-	];
+	const effectiveTermsResolution = getEffectiveArcadeTerms();
+	const effectiveBossResolution = getEffectiveArcadeBosses();
+	const effectiveMcqResolution = getEffectiveArcadeMcqSemester();
+	const ALL_BOSSES: BossProfile[] = effectiveBossResolution.items;
+	const activeSemShort = getSemesterMeta(ACTIVE_SEMESTER).shortLabel;
+	const resolvedBankSemester = $derived(
+		deckSource === 'mcqs' ? effectiveMcqResolution.semester : effectiveTermsResolution.semester
+	);
+	const isBankFallback = $derived(
+		deckSource === 'mcqs' ? effectiveMcqResolution.isFallback : effectiveTermsResolution.isFallback
+	);
+	const resolvedBankShort = $derived(getSemesterMeta(resolvedBankSemester).shortLabel);
 
 	const activeDeckPool = $derived.by(() => {
 		// Depend on `weightVersion` so likelihood counts & filters refresh immediately after outcomes
@@ -2140,6 +2149,13 @@
 					>
 						Chaser: {selectedPack === 'All (Chaos Mix)' ? 'Dynamic Chaos Mix' : activeBoss.displayName}
 					</span>
+					{#if isBankFallback}
+						<span
+							class="inline-flex items-center gap-1 rounded-full border-2 border-[#E5B400]/50 bg-[#FFF5CC] px-2.5 py-0.5 text-[0.7rem] font-extrabold tracking-wide text-[#946200] dark:border-[#FFC800]/40 dark:bg-[#FFC800]/15 dark:text-[#FFD633]"
+						>
+							{deckSource === 'mcqs' ? 'MCQ Bank' : 'Term Bank'}: {resolvedBankShort} ({activeSemShort} coming soon)
+						</span>
+					{/if}
 				</div>
 				<h1 class="font-brand text-3xl leading-tight font-extrabold sm:text-4xl">
 					Juris <span class="text-[#58CC02]">Run</span>
@@ -2631,7 +2647,7 @@
 	<section aria-label="Boss monster roster" class="flex flex-col gap-2.5">
 		<div class="flex items-center justify-between">
 			<h2 class="label-caps">The Chasers · Click All or a Boss to Drill Their Subject</h2>
-			<span class="text-xs font-bold text-muted-foreground">80 quick terms + full subject MCQs</span>
+			<span class="text-xs font-bold text-muted-foreground">{effectiveTermsResolution.items.length} quick terms + full subject MCQs</span>
 		</div>
 		<div class="grid grid-cols-2 gap-2.5 sm:grid-cols-3 lg:grid-cols-6">
 			<button

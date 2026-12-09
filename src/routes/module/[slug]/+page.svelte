@@ -1,9 +1,10 @@
 <script lang="ts">
-	import { ArrowRight, BookOpen, Bookmark, Flag, PenLine, Search, Target } from '@lucide/svelte';
+	import { Archive, ArrowRight, BookOpen, Bookmark, Flag, PenLine, Search, Target } from '@lucide/svelte';
 	import { page } from '$app/state';
 	import { goto } from '$app/navigation';
 	import Breadcrumbs from '$lib/components/common/Breadcrumbs.svelte';
 	import StudyBar from '$lib/components/common/StudyBar.svelte';
+	import { getSemesterMeta, isArchivedSemester } from '$lib/config/semesters';
 	import { CATEGORY_ACCENT, getModule } from '$lib/data/modules';
 	import { getParts, groupedParts, partForAnchor, readHref, subjectUnits, unitKey } from '$lib/content';
 	import { SUBTAB_PRIORITY, subtabsForSubject } from '$lib/subtabs';
@@ -13,6 +14,8 @@
 	import { cn, pct } from '$lib/utils';
 
 	const subject = $derived(getModule(page.params.slug ?? '')!);
+	const isArchived = $derived(isArchivedSemester(subject.semester));
+	const semMeta = $derived(subject.semester ? getSemesterMeta(subject.semester) : null);
 	const accent = $derived(CATEGORY_ACCENT[subject.subjectCategory]);
 	const parts = $derived(getParts(subject));
 	const groups = $derived(groupedParts(subject));
@@ -93,7 +96,8 @@
 		'Political Law': 'border-[#E5B400] bg-[#FFC800] text-slate-900',
 		'Criminal Law': 'border-[#EA2B2B] bg-[#FF4B4B] text-white',
 		'Remedial Law': 'border-[#46A302] bg-[#58CC02] text-white',
-		'Legal Method': 'border-[#A55EEA] bg-[#CE82FF] text-white'
+		'Legal Method': 'border-[#A55EEA] bg-[#CE82FF] text-white',
+		'Custom Mocks': 'border-[#E07D00] bg-[#FF9600] text-white'
 	};
 </script>
 
@@ -101,12 +105,27 @@
 
 <div class="mx-auto flex max-w-[75rem] flex-col gap-9 px-4 pt-7 pb-16 sm:px-8">
 	<div class="flex flex-col gap-4">
-		<Breadcrumbs items={[{ label: 'Subjects', href: '/#subjects' }, { label: subject.title }]} />
+		<Breadcrumbs
+			items={[
+				{
+					label: isArchived && semMeta ? `${semMeta.shortLabel} Subjects` : 'Subjects',
+					href: isArchived && semMeta ? `/?sem=${semMeta.queryParam}#subjects` : '/#subjects'
+				},
+				{ label: subject.title }
+			]}
+		/>
 		<div class="flex flex-wrap items-end gap-x-8 gap-y-5">
 			<div class="flex min-w-0 flex-[1_1_34rem] flex-col gap-3">
-				<p class={cn('inline-flex w-fit items-center rounded-full border-2 border-b-3 px-3 py-0.5 text-xs font-extrabold tracking-wide uppercase', CATEGORY_PILL[subject.subjectCategory] ?? 'border-slate-200 bg-muted text-foreground')}>
-					{subject.subjectCategory.replace(' — Supplement', '')}
-				</p>
+				<div class="flex flex-wrap items-center gap-2">
+					<p class={cn('inline-flex w-fit items-center rounded-full border-2 border-b-3 px-3 py-0.5 text-xs font-extrabold tracking-wide uppercase', CATEGORY_PILL[subject.subjectCategory] ?? 'border-slate-200 bg-muted text-foreground')}>
+						{subject.subjectCategory.replace(' — Supplement', '')}
+					</p>
+					{#if isArchived && semMeta}
+						<span class="inline-flex w-fit items-center gap-1 rounded-full border-2 border-[#E5B400]/60 bg-[#FFF5CC] px-2.5 py-0.5 text-xs font-extrabold tracking-wide text-[#946200] uppercase dark:border-[#FFC800]/40 dark:bg-[#FFC800]/15 dark:text-[#FFD633]">
+							<Archive class="size-3" strokeWidth={2.5} /> Archived · {semMeta.shortLabel}
+						</span>
+					{/if}
+				</div>
 				<h1 class="font-brand text-3xl leading-[1.12] font-extrabold sm:text-[2.65rem]">{subject.title}</h1>
 				<p class="text-sm font-bold text-muted-foreground">{subject.legalScope}</p>
 				<p class="max-w-3xl text-base leading-relaxed font-semibold text-muted-foreground sm:text-lg">{subject.description}</p>

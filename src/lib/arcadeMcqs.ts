@@ -1,4 +1,9 @@
-import { loadSubject } from '$lib/data/modules';
+import {
+	ACTIVE_SEMESTER,
+	type EffectiveSemesterResult,
+	type SemesterId
+} from '$lib/config/semesters';
+import { getEffectiveBuiltInSubjects, loadSubject } from '$lib/data/modules';
 import { loadKitForSubject } from '$lib/kit-registry.svelte';
 import { resolveCorrectIndex } from '$lib/mcq';
 import { userStorage } from '$lib/stores/storage.svelte';
@@ -13,8 +18,8 @@ import {
 	type UnifiedMcqItem
 } from '$lib/unified-exam';
 import {
-	ARCADE_TERMS,
 	buildRandomizedWave,
+	getEffectiveArcadeTerms,
 	getTermsForPack,
 	shuffleArray,
 	type ArcadeCategory,
@@ -143,17 +148,63 @@ const CATEGORY_TO_SUBJECTS: Record<ArcadeCategory, string[]> = {
 	'StatCon & Legal Maxims': ['statcon', 'philo']
 };
 
-export function getSubjectsForPack(pack: ArcadePack, includeLloren: boolean): string[] {
-	const list: string[] = [];
-	if (pack === 'All (Chaos Mix)') {
-		list.push('consti1', 'crim1', ...(includeLloren ? ['crim1_lloren'] : []), 'pfr', 'crimpro', 'statcon', 'philo');
-		return list;
+/**
+ * Resolves built-in subjects for Juris Run using `getEffectiveSemesterContent`,
+ * prioritizing `ACTIVE_SEMESTER` ('2nd-sem') and automatically falling back to '1st-sem' while empty.
+ */
+export function getEffectiveArcadeMcqSemester(
+	preferred: SemesterId = ACTIVE_SEMESTER
+): EffectiveSemesterResult<Subject> {
+	return getEffectiveBuiltInSubjects(preferred);
+}
+
+function categoryForSubject(subj: Subject): ArcadeCategory {
+	if (SUBJECT_TO_CATEGORY[subj.id]) return SUBJECT_TO_CATEGORY[subj.id];
+	switch (subj.subjectCategory) {
+		case 'Political Law':
+			return 'Constitutional Law';
+		case 'Criminal Law':
+			return 'Criminal Law';
+		case 'Civil Law':
+		case 'Civil Law — Supplement':
+			return 'Civil Law (PFR & ObliCon)';
+		case 'Remedial Law':
+			return 'Criminal Procedure';
+		default:
+			return 'StatCon & Legal Maxims';
 	}
-	const base = CATEGORY_TO_SUBJECTS[pack] ?? [];
-	for (const id of base) {
-		list.push(id);
-		if (id === 'crim1' && includeLloren) {
+}
+
+export function getSubjectsForPack(
+	pack: ArcadePack,
+	includeLloren: boolean,
+	preferred: SemesterId = ACTIVE_SEMESTER
+): string[] {
+	const effective = getEffectiveArcadeMcqSemester(preferred);
+	const available = effective.items.filter((m) => includeLloren || m.id !== 'crim1_lloren');
+
+	if (pack === 'All (Chaos Mix)') {
+		const orderedPreferred = ['consti1', 'crim1', ...(includeLloren ? ['crim1_lloren'] : []), 'pfr', 'crimpro', 'statcon', 'philo'];
+		const availIds = new Set(available.map((m) => m.id));
+		const result = orderedPreferred.filter((id) => availIds.has(id));
+		for (const m of available) {
+			if (!result.includes(m.id)) result.push(m.id);
+		}
+		return result;
+	}
+
+	const mapped = CATEGORY_TO_SUBJECTS[pack] ?? [];
+	const availIds = new Set(available.map((m) => m.id));
+	const list: string[] = [];
+	for (const id of mapped) {
+		if (availIds.has(id)) list.push(id);
+		if (id === 'crim1' && includeLloren && availIds.has('crim1_lloren')) {
 			list.push('crim1_lloren');
+		}
+	}
+	for (const m of available) {
+		if (!list.includes(m.id) && categoryForSubject(m) === pack) {
+			list.push(m.id);
 		}
 	}
 	return list;
@@ -341,8 +392,14 @@ export async function loadArcadeMcqsForPack(
 	return { cards, subjectOptions, topicFilters };
 }
 
-export function getTermCardsForPack(pack: ArcadePack): ArcadeTermCard[] {
-	const sourceTerms = pack === 'All (Chaos Mix)' ? ARCADE_TERMS : getTermsForPack(pack);
+export function getTermCardsForPack(
+	pack: ArcadePack,
+	preferred: SemesterId = ACTIVE_SEMESTER
+): ArcadeTermCard[] {
+	const sourceTerms =
+		pack === 'All (Chaos Mix)'
+			? getEffectiveArcadeTerms(preferred).items
+			: getTermsForPack(pack, preferred);
 	return sourceTerms.map((t) => ({ ...t, source: 'term' as const }));
 }
 

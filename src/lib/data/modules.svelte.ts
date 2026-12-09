@@ -1,10 +1,23 @@
 import type { LawModule, Subject, SubjectCategory } from '$lib/types';
+import {
+	ACTIVE_SEMESTER,
+	DEFAULT_LEGACY_SEMESTER,
+	getEffectiveSemesterContent,
+	type EffectiveSemesterResult,
+	type SemesterId
+} from '$lib/config/semesters';
+import { customDeckToSubject, customDecksStore } from '$lib/localMockDecks';
 import { canonicalModuleId } from './aliases';
 
 export type SubjectSection = 'all' | 'read' | 'practice' | 'essays' | 'shell';
 
-const single = (m: LawModule, counts?: { mcqCount?: number; essayCount?: number; unitCount?: number }): Subject => ({
+const single = (
+	m: LawModule,
+	counts?: { mcqCount?: number; essayCount?: number; unitCount?: number },
+	semester?: SemesterId
+): Subject => ({
 	...m,
+	semester: semester ?? m.semester,
 	mcqCount: m.mcqs.length || counts?.mcqCount,
 	essayCount: m.essays.length || counts?.essayCount,
 	unitCount: counts?.unitCount ?? m.unitCount,
@@ -20,12 +33,14 @@ function makeShell(
 	description: string,
 	legalScope: string,
 	counts: { mcqCount: number; essayCount: number; unitCount: number },
-	legacyIds: string[] = [id]
+	legacyIds: string[] = [id],
+	semester: SemesterId = DEFAULT_LEGACY_SEMESTER
 ): Subject {
 	return {
 		id,
 		title,
 		subjectCategory,
+		semester,
 		eyebrow,
 		description,
 		legalScope,
@@ -42,11 +57,17 @@ function makeShell(
 }
 
 /**
- * Lightweight initial metadata shells in dashboard order.
- * Full subject content (`studyGuideHtml`, `mcqs`, `essays`, `cases`) is lazy-loaded per subject
- * and per section via `loadSubject(slug, section)`.
+ * Built-in 2nd Semester subjects.
+ * Currently empty — adding 2nd Sem subjects later only requires adding entries here
+ * with `semester: '2nd-sem'` and wiring their lazy loader in `loadSubject`.
  */
-const INITIAL_SHELLS: Subject[] = [
+const SECOND_SEM_SHELLS: Subject[] = [];
+
+/**
+ * Built-in 1st Semester subjects (archived behind the 1st Sem folder on the Home page,
+ * while remaining fully accessible via folder toggle, navbar, search, and latest-semester fallback).
+ */
+const FIRST_SEM_SHELLS: Subject[] = [
 	makeShell(
 		'pfr',
 		'Persons and Family Relations',
@@ -55,7 +76,8 @@ const INITIAL_SHELLS: Subject[] = [
 		'Civil personality, marriage, legal separation, property relations, family home, paternity and filiation, adoption, support, parental authority, emancipation, and absence.',
 		'New Civil Code (Preliminary Title & Book I); Family Code of the Philippines (E.O. 209); R.A. 11642 (Domestic Administrative Adoption, repealing R.A. 8552), R.A. 11596, R.A. 9255, R.A. 9858, R.A. 9048 / 10172',
 		{ mcqCount: 236, essayCount: 127, unitCount: 137 },
-		['pfr', 'pfr_cases']
+		['pfr', 'pfr_cases'],
+		'1st-sem'
 	),
 	makeShell(
 		'consti1',
@@ -64,7 +86,9 @@ const INITIAL_SHELLS: Subject[] = [
 		'1987 Constitution · Structure of Government',
 		'Preliminary concepts, national territory, declaration of principles, citizenship, legislative, executive, judicial departments, constitutional commissions, and accountability of public officers.',
 		'1987 Constitution of the Republic of the Philippines, Articles I–II, IV, VI–XI',
-		{ mcqCount: 363, essayCount: 166, unitCount: 31 }
+		{ mcqCount: 363, essayCount: 166, unitCount: 31 },
+		['consti1'],
+		'1st-sem'
 	),
 	makeShell(
 		'crim1',
@@ -73,7 +97,9 @@ const INITIAL_SHELLS: Subject[] = [
 		'Revised Penal Code · Book One (Arts. 1–113)',
 		'Fundamental principles, felonies, circumstances affecting criminal liability, persons criminally liable, penalties, execution and service, extinction of criminal liability, and civil liability.',
 		'Act No. 3815 (Revised Penal Code, Book One, Arts. 1–113); R.A. 10951; R.A. 11648; Act No. 4103 (ISLaw); P.D. 968 / R.A. 10707; R.A. 9344 / 10630',
-		{ mcqCount: 104, essayCount: 86, unitCount: 41 }
+		{ mcqCount: 104, essayCount: 86, unitCount: 41 },
+		['crim1'],
+		'1st-sem'
 	),
 	makeShell(
 		'crim1_lloren',
@@ -82,7 +108,9 @@ const INITIAL_SHELLS: Subject[] = [
 		'Judge Lloren Finals Reviewer & ISLaw Guide',
 		'Focused quiz and corrected answer key, penalty computation, and Indeterminate Sentence Law (ISLaw) mastery guide.',
 		'Revised Penal Code, Book One; Act No. 4103 (Indeterminate Sentence Law)',
-		{ mcqCount: 66, essayCount: 16, unitCount: 10 }
+		{ mcqCount: 66, essayCount: 16, unitCount: 10 },
+		['crim1_lloren'],
+		'1st-sem'
 	),
 	makeShell(
 		'crimpro',
@@ -91,7 +119,9 @@ const INITIAL_SHELLS: Subject[] = [
 		'Rules 110–127 · Tiu Notes · Situational Reviewer',
 		'Prosecution of offenses through appeal and search and seizure: institution and prescription, the civil action, preliminary investigation, arrest, bail, rights of the accused, arraignment, motion to quash, pre-trial, trial, judgment, new trial, appeal, appellate procedure, search warrants and provisional remedies.',
 		'Revised Rules of Criminal Procedure, Rules 110–127; DOJ DC Nos. 015 & 028 (2024); 2022 Expedited Rules (A.M. No. 08-8-7-SC); BWC Rules (A.M. No. 21-06-08-SC); Cybercrime Warrants (A.M. No. 17-11-03-SC)',
-		{ mcqCount: 503, essayCount: 145, unitCount: 276 }
+		{ mcqCount: 503, essayCount: 145, unitCount: 276 },
+		['crimpro'],
+		'1st-sem'
 	),
 	makeShell(
 		'statcon',
@@ -101,7 +131,8 @@ const INITIAL_SHELLS: Subject[] = [
 		'Kinds of statutes, construction and interpretation, aids to construction, literal language, words and phrases; then statutes read as a whole, strict and liberal construction, mandatory and directory statutes, prospective and retroactive laws, amendment and repeal, and constitutional construction.',
 		'Agpalo, Statutory Construction, Chapters I–XI; Catiis, Aquino, Manila Lodge, Corona, Magtajas',
 		{ mcqCount: 177, essayCount: 69, unitCount: 112 },
-		['statcon', 'statcon2']
+		['statcon', 'statcon2'],
+		'1st-sem'
 	),
 	makeShell(
 		'philo',
@@ -110,9 +141,18 @@ const INITIAL_SHELLS: Subject[] = [
 		'Lessons 1–13 · Schools of Jurisprudence & Philippine Cases',
 		'Historical, positivist, realist, natural-law, and sociological schools of jurisprudence, stage theories, and 15 Philippine Supreme Court cases.',
 		'Lessons 1–13 Jurisprudence Syllabus & 15 Philippine Supreme Court Decisions',
-		{ mcqCount: 107, essayCount: 33, unitCount: 50 }
+		{ mcqCount: 107, essayCount: 33, unitCount: 50 },
+		['philo'],
+		'1st-sem'
 	)
 ];
+
+/**
+ * Lightweight initial metadata shells in dashboard order (active semester first, then archived semesters).
+ * Full subject content (`studyGuideHtml`, `mcqs`, `essays`, `cases`) is lazy-loaded per subject
+ * and per section via `loadSubject(slug, section)`.
+ */
+const INITIAL_SHELLS: Subject[] = [...SECOND_SEM_SHELLS, ...FIRST_SEM_SHELLS];
 
 /** Reactive master index in dashboard order. Starts with lightweight shells and populates each slot as subjects load. */
 export const modules = $state<Subject[]>([...INITIAL_SHELLS]);
@@ -146,6 +186,12 @@ export async function loadSubject(
 	section: SubjectSection = 'all'
 ): Promise<Subject | undefined> {
 	const id = canonicalModuleId(slug);
+	if (id.startsWith('custom_')) {
+		if (!customDecksStore.loaded) {
+			await customDecksStore.init();
+		}
+		return getModule(id);
+	}
 	const idx = modules.findIndex((m) => m.id === id);
 	const current = idx >= 0 ? modules[idx] : undefined;
 	if (!current || section === 'shell') return current;
@@ -174,6 +220,7 @@ export async function loadSubject(
 				const updated: Subject = {
 					...crimproShell,
 					...latest,
+					semester: latest.semester,
 					legend: crimproShell.legend,
 					studyGuideIntro: crimproShell.studyGuideIntro,
 					essays
@@ -188,6 +235,7 @@ export async function loadSubject(
 				const updated: Subject = {
 					...crimproShell,
 					...latest,
+					semester: latest.semester,
 					legend: crimproShell.legend,
 					studyGuideIntro: crimproShell.studyGuideIntro,
 					topics: mcqData.topics,
@@ -204,12 +252,14 @@ export async function loadSubject(
 				const src: LawModule = {
 					...crimproShell,
 					...latest,
+					semester: latest.semester,
 					legend: crimproShell.legend,
 					studyGuideIntro: crimproShell.studyGuideIntro,
 					studyGuideHtml
 				};
 				const updated: Subject = {
 					...src,
+					semester: latest.semester,
 					mcqCount: latest.mcqCount,
 					essayCount: latest.essayCount,
 					unitCount: latest.unitCount,
@@ -321,6 +371,7 @@ export async function loadSubject(
 		}
 
 		if (built) {
+			built = { ...built, semester: current.semester };
 			modules[idx] = built;
 			fullyLoadedSet.add(id);
 			recomputeTotals();
@@ -348,11 +399,32 @@ export function loadedSubjectCount(): number {
 	return fullyLoadedSet.size;
 }
 
-/** Looks a subject up by slug, accepting the old slugs of merged subjects (`statcon2`, `pfr_cases`). */
+/** Looks a subject up by slug, accepting the old slugs of merged subjects (`statcon2`, `pfr_cases`) as well as locally saved custom mock decks (`custom_*`). */
 export function getModule(slug: string): Subject | undefined {
 	if (!slug) return undefined;
 	const id = canonicalModuleId(slug);
-	return modules.find((m) => m.id === id);
+	const found = modules.find((m) => m.id === id);
+	if (found) return found;
+	if (id.startsWith('custom_')) {
+		const deck = customDecksStore.decks.find((d) => d.id === id);
+		if (deck) return customDeckToSubject(deck);
+	}
+	return undefined;
+}
+
+/** Built-in subjects strictly belonging to `semester` (no fallback). */
+export function getSubjectsForSemester(semester: SemesterId): Subject[] {
+	return modules.filter((m) => (m.semester ?? DEFAULT_LEGACY_SEMESTER) === semester);
+}
+
+/**
+ * Resolves built-in subjects for `preferred` (defaults to `ACTIVE_SEMESTER`),
+ * automatically falling back to the latest populated semester when empty.
+ */
+export function getEffectiveBuiltInSubjects(
+	preferred: SemesterId = ACTIVE_SEMESTER
+): EffectiveSemesterResult<Subject> {
+	return getEffectiveSemesterContent(modules, (m) => m.semester, preferred);
 }
 
 /** The subject a saved question, essay, case or highlight id belongs to (`<moduleId>:…`). */
@@ -366,14 +438,16 @@ export type CategoryFilter =
 	| 'Political Law'
 	| 'Criminal Law'
 	| 'Remedial Law'
-	| 'Legal Method';
+	| 'Legal Method'
+	| 'Custom Mocks';
 export const CATEGORY_FILTERS: CategoryFilter[] = [
 	'All',
 	'Civil Law',
 	'Political Law',
 	'Criminal Law',
 	'Remedial Law',
-	'Legal Method'
+	'Legal Method',
+	'Custom Mocks'
 ];
 
 /** The supplement category is kept in the type for old data; it filters under Civil Law. */
@@ -395,5 +469,6 @@ export const CATEGORY_ACCENT: Record<
 	'Political Law': 'purple',
 	'Criminal Law': 'red',
 	'Remedial Law': 'orange',
-	'Legal Method': 'green'
+	'Legal Method': 'green',
+	'Custom Mocks': 'orange'
 };

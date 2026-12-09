@@ -2,7 +2,9 @@
 	import { ChevronDown, ChevronRight, ChevronsUpDown, ListFilter, PanelLeft } from '@lucide/svelte';
 	import { Popover } from 'bits-ui';
 	import { page } from '$app/state';
-	import { CATEGORY_ACCENT, modules } from '$lib/data/modules';
+	import { ACTIVE_SEMESTER, getSemesterMeta } from '$lib/config/semesters';
+	import { CATEGORY_ACCENT, getSubjectsForSemester } from '$lib/data/modules';
+	import { customDeckToSubject, customDecksStore } from '$lib/localMockDecks';
 	import { groupedParts, readHref, unitKey, type Part } from '$lib/content';
 	import { ESSAY_STATUS, essayStatus, type EssayStatus } from '$lib/alac';
 	import { prefs } from '$lib/stores/prefs.svelte';
@@ -135,6 +137,10 @@
 		return essayHref(target, statusParam, src);
 	};
 
+	const activeSemMeta = getSemesterMeta(ACTIVE_SEMESTER);
+	const activeSemModules = $derived(getSubjectsForSemester(ACTIVE_SEMESTER));
+	const firstSemModules = $derived(getSubjectsForSemester('1st-sem'));
+	const customSubjects = $derived(customDecksStore.decks.map(customDeckToSubject));
 	let switcherOpen = $state(false);
 	const tabHref = (m: 'read' | 'practice' | 'essays') => {
 		if (m === 'read') {
@@ -163,20 +169,65 @@
 				<ChevronsUpDown class="size-4 shrink-0 text-muted-foreground" />
 			</Popover.Trigger>
 			<Popover.Portal>
-				<Popover.Content sideOffset={6} align="start" class="z-[60] w-72 rounded-2xl border-2 border-b-4 border-slate-200 bg-popover p-1.5 shadow-xl outline-none dark:border-[#2B434E]">
-					{#each modules as m (m.id)}
-						{@const mMcqs = m.mcqs.length || m.mcqCount || 0}
-						{@const mEssays = m.essays.length || m.essayCount || 0}
-						<a
-							href={mode === 'read' ? `/module/${m.id}/read` : `/module/${m.id}/${mode === 'practice' && mMcqs ? 'practice' : mode === 'essays' && mEssays ? 'essays' : 'read'}`}
-							onclick={() => ((switcherOpen = false), onnavigate?.())}
-							aria-current={m.id === subject.id ? 'page' : undefined}
-							class={cn('flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-bold text-foreground no-underline hover:bg-muted', m.id === subject.id && 'bg-[#DDF4FF] font-extrabold text-[#1899D6] dark:bg-[#1CB0F6]/20 dark:text-[#66D1FF]')}
-						>
-							<span class="h-4 w-1.5 shrink-0 rounded-full" style="background:var(--{CATEGORY_ACCENT[m.subjectCategory]})"></span>
-							{m.title}
-						</a>
-					{/each}
+				<Popover.Content sideOffset={6} align="start" class="z-[60] max-h-[75dvh] w-72 overflow-y-auto rounded-2xl border-2 border-b-4 border-slate-200 bg-popover p-1.5 shadow-xl outline-none dark:border-[#2B434E]">
+					<p class="px-2.5 pt-1 pb-1 text-[0.65rem] font-extrabold tracking-wider text-[#46A302] uppercase dark:text-[#7BE328]">
+						{activeSemMeta.label}
+					</p>
+					{#if activeSemModules.length > 0}
+						{#each activeSemModules as m (m.id)}
+							{@const mMcqs = m.mcqs.length || m.mcqCount || 0}
+							{@const mEssays = m.essays.length || m.essayCount || 0}
+							<a
+								href={mode === 'read' ? `/module/${m.id}/read` : `/module/${m.id}/${mode === 'practice' && mMcqs ? 'practice' : mode === 'essays' && mEssays ? 'essays' : 'read'}`}
+								onclick={() => ((switcherOpen = false), onnavigate?.())}
+								aria-current={m.id === subject.id ? 'page' : undefined}
+								class={cn('flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-bold text-foreground no-underline hover:bg-muted', m.id === subject.id && 'bg-[#DDF4FF] font-extrabold text-[#1899D6] dark:bg-[#1CB0F6]/20 dark:text-[#66D1FF]')}
+							>
+								<span class="h-4 w-1.5 shrink-0 rounded-full" style="background:var(--{CATEGORY_ACCENT[m.subjectCategory]})"></span>
+								<span class="truncate">{m.title}</span>
+							</a>
+						{/each}
+					{:else}
+						<p class="mx-1.5 mb-1 rounded-xl border border-dashed border-slate-200 px-2.5 py-2 text-xs font-bold text-muted-foreground dark:border-[#2B434E]">
+							Coming soon
+						</p>
+					{/if}
+					{#if customSubjects.length > 0}
+						<div class="my-1.5 border-t border-slate-100 dark:border-[#2B434E]"></div>
+						<p class="px-2.5 pt-0.5 pb-1 text-[0.65rem] font-extrabold tracking-wider text-[#C96B00] uppercase dark:text-[#FFAD33]">
+							Custom Mocks
+						</p>
+						{#each customSubjects as m (m.id)}
+							<a
+								href="/module/{m.id}/practice"
+								onclick={() => ((switcherOpen = false), onnavigate?.())}
+								aria-current={m.id === subject.id ? 'page' : undefined}
+								class={cn('flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-bold text-foreground no-underline hover:bg-muted', m.id === subject.id && 'bg-[#FFF4E5] font-extrabold text-[#C96B00] dark:bg-[#FF9600]/20 dark:text-[#FFAD33]')}
+							>
+								<span class="h-4 w-1.5 shrink-0 rounded-full" style="background:var(--{CATEGORY_ACCENT[m.subjectCategory]})"></span>
+								<span class="truncate">{m.title}</span>
+							</a>
+						{/each}
+					{/if}
+					{#if firstSemModules.length > 0}
+						<div class="my-1.5 border-t border-slate-100 dark:border-[#2B434E]"></div>
+						<p class="px-2.5 pt-0.5 pb-1 text-[0.65rem] font-extrabold tracking-wider text-[#946200] uppercase dark:text-[#FFD633]">
+							1st Semester (Archive)
+						</p>
+						{#each firstSemModules as m (m.id)}
+							{@const mMcqs = m.mcqs.length || m.mcqCount || 0}
+							{@const mEssays = m.essays.length || m.essayCount || 0}
+							<a
+								href={mode === 'read' ? `/module/${m.id}/read` : `/module/${m.id}/${mode === 'practice' && mMcqs ? 'practice' : mode === 'essays' && mEssays ? 'essays' : 'read'}`}
+								onclick={() => ((switcherOpen = false), onnavigate?.())}
+								aria-current={m.id === subject.id ? 'page' : undefined}
+								class={cn('flex items-center gap-2.5 rounded-xl px-3 py-2 text-sm font-bold text-foreground no-underline hover:bg-muted', m.id === subject.id && 'bg-[#DDF4FF] font-extrabold text-[#1899D6] dark:bg-[#1CB0F6]/20 dark:text-[#66D1FF]')}
+							>
+								<span class="h-4 w-1.5 shrink-0 rounded-full" style="background:var(--{CATEGORY_ACCENT[m.subjectCategory]})"></span>
+								<span class="truncate">{m.title}</span>
+							</a>
+						{/each}
+					{/if}
 				</Popover.Content>
 			</Popover.Portal>
 		</Popover.Root>

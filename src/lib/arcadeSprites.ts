@@ -492,6 +492,26 @@ export const CROSSED_GAVELS_SPRITE: readonly string[] = [
 	'................'
 ];
 
+// 8-bit Tactile Mechanical Typewriter & Codal Scroll emblem for Juris Type (16x16)
+export const KEYBOARD_CODAL_SPRITE: readonly string[] = [
+	'...##########...',
+	'..##oooooooo##..',
+	'..##o######o##..',
+	'..##oooooooo##..',
+	'..##o####ooo##..',
+	'..##oooooooo##..',
+	'.##############.',
+	'##+++##++##+++##',
+	'##ooo##oo##ooo##',
+	'################',
+	'##++##++++##++##',
+	'##oo##oooo##oo##',
+	'################',
+	'.##############.',
+	'..############..',
+	'................'
+];
+
 // 8-bit Retro Arcade Cabinet icon for Coming Soon teaser card (16x16)
 export const ARCADE_CABINET_SPRITE: readonly string[] = [
 	'..############..',

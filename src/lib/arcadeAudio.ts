@@ -263,3 +263,96 @@ export function playVictory(): void {
 	// Final bright fifth harmony on the last chord
 	scheduleTone(audio, 'square', 1567.98, 1567.98, now + 0.8, 0.34, peak * 0.45);
 }
+
+/** Subtle, soft tactile mechanical keyswitch thock for Juris Type (respects arcade mute toggle). */
+export function playKeyClick(): void {
+	const peak = getPeakGain(0.065);
+	if (peak <= 0) return;
+	const audio = ensureContext();
+	if (!audio) return;
+
+	const now = audio.currentTime;
+	const jitter = 0.96 + Math.random() * 0.08;
+
+	// Fast 2ms-attack mechanical switch body + crisp keycap transient
+	const bodyOsc = audio.createOscillator();
+	const bodyGain = audio.createGain();
+	bodyOsc.type = 'triangle';
+	bodyOsc.frequency.setValueAtTime(310 * jitter, now);
+	bodyOsc.frequency.exponentialRampToValueAtTime(110 * jitter, now + 0.024);
+	bodyGain.gain.setValueAtTime(0.0001, now);
+	bodyGain.gain.linearRampToValueAtTime(peak, now + 0.002);
+	bodyGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.025);
+
+	bodyOsc.connect(bodyGain);
+	bodyGain.connect(audio.destination);
+	activeOscillators.add(bodyOsc);
+	bodyOsc.onended = () => {
+		activeOscillators.delete(bodyOsc);
+		try {
+			bodyOsc.disconnect();
+			bodyGain.disconnect();
+		} catch {
+			// Ignore cleanup errors
+		}
+	};
+	bodyOsc.start(now);
+	bodyOsc.stop(now + 0.03);
+
+	const transientOsc = audio.createOscillator();
+	const transientGain = audio.createGain();
+	transientOsc.type = 'sine';
+	transientOsc.frequency.setValueAtTime(1120 * jitter, now);
+	transientOsc.frequency.exponentialRampToValueAtTime(420 * jitter, now + 0.009);
+	transientGain.gain.setValueAtTime(0.0001, now);
+	transientGain.gain.linearRampToValueAtTime(peak * 0.42, now + 0.0015);
+	transientGain.gain.exponentialRampToValueAtTime(0.0001, now + 0.01);
+
+	transientOsc.connect(transientGain);
+	transientGain.connect(audio.destination);
+	activeOscillators.add(transientOsc);
+	transientOsc.onended = () => {
+		activeOscillators.delete(transientOsc);
+		try {
+			transientOsc.disconnect();
+			transientGain.disconnect();
+		} catch {
+			// Ignore cleanup errors
+		}
+	};
+	transientOsc.start(now);
+	transientOsc.stop(now + 0.015);
+}
+
+/** Muted low tactile clack when a wrong keystroke is pressed in Juris Type. */
+export function playKeyError(): void {
+	const peak = getPeakGain(0.11);
+	if (peak <= 0) return;
+	const audio = ensureContext();
+	if (!audio) return;
+
+	const now = audio.currentTime;
+	scheduleTone(audio, 'triangle', 175, 92, now, 0.065, peak);
+	scheduleTone(audio, 'square', 138, 82, now, 0.05, peak * 0.42);
+}
+
+/** Crisp celebratory completion chime when finishing a Juris Type provision or Blitz sprint. */
+export function playTypingComplete(): void {
+	const peak = getPeakGain(0.17);
+	if (peak <= 0) return;
+	const audio = ensureContext();
+	if (!audio) return;
+
+	const now = audio.currentTime;
+	const notes: [number, number, number][] = [
+		[523.25, 0.0, 0.075], // C5
+		[659.25, 0.065, 0.075], // E5
+		[783.99, 0.13, 0.085], // G5
+		[1046.5, 0.2, 0.26] // C6
+	];
+	for (const [freq, offset, dur] of notes) {
+		scheduleTone(audio, 'triangle', freq, freq, now + offset, dur, peak);
+		scheduleTone(audio, 'square', freq, freq, now + offset, dur, peak * 0.38);
+	}
+	scheduleTone(audio, 'triangle', 1318.51, 1318.51, now + 0.2, 0.24, peak * 0.45);
+}

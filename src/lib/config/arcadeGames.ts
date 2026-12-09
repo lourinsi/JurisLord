@@ -1,8 +1,12 @@
 import type { BossId } from '$lib/data/arcadeTerms';
 
 export type ArcadeGameStatus = 'playable' | 'coming-soon';
-export type ArcadePreviewKind = 'juris-run' | 'juris-clash' | 'coming-soon';
-export type ArcadeStatLoaderKey = 'juris_run_hi_score' | 'juris_clash_stats' | null;
+export type ArcadePreviewKind = 'juris-run' | 'juris-clash' | 'juris-type' | 'coming-soon';
+export type ArcadeStatLoaderKey =
+	| 'juris_run_hi_score'
+	| 'juris_clash_stats'
+	| 'juris_type_stats'
+	| null;
 
 export interface ArcadeGameConfig {
 	id: string;
@@ -23,6 +27,8 @@ export interface ArcadeGameConfig {
 export const JURIS_RUN_HI_SCORE_KEY = 'juris_run_hi_score';
 export const JURIS_RUN_BEST_TERMS_KEY = 'juris_run_best_terms';
 export const JURIS_CLASH_STATS_KEY = 'juris_clash_stats';
+export const JURIS_TYPE_STATS_KEY = 'juris_type_stats';
+export const JURIS_TYPE_CUSTOM_SNIPPETS_KEY = 'juris_type_custom_snippets';
 
 export const TOTAL_CLASH_BOSSES = 5;
 
@@ -49,6 +55,20 @@ const DEFAULT_CLASH_STATS: JurisClashStats = {
 	gauntletWins: 0,
 	bestGrade: null,
 	bestAccuracy: 0
+};
+
+export interface JurisTypeStats {
+	bestWpm: number;
+	bestAccuracy: number;
+	provisionsCompleted: number;
+	totalWordsTyped: number;
+}
+
+const DEFAULT_TYPE_STATS: JurisTypeStats = {
+	bestWpm: 0,
+	bestAccuracy: 0,
+	provisionsCompleted: 0,
+	totalWordsTyped: 0
 };
 
 /**
@@ -89,18 +109,20 @@ export const ARCADE_GAMES: readonly ArcadeGameConfig[] = [
 		statLoaderKey: JURIS_CLASH_STATS_KEY
 	},
 	{
-		id: 'coming-soon',
-		title: 'More Games Coming Soon',
-		slug: 'coming-soon',
-		emoji: '🕹️',
-		tagline: 'Daily Lexle & Sustained-or-Overruled — Stay tuned!',
-		genreTags: ['Daily Wordle', 'Courtroom Speedrun'],
-		status: 'coming-soon',
-		accentColor: '#CE82FF',
-		accentDarkColor: '#A55EEA',
-		ctaLabel: 'Coming Soon',
-		previewKind: 'coming-soon',
-		statLoaderKey: null
+		id: 'juris-type',
+		title: 'Juris Type',
+		slug: 'juris-type',
+		href: '/arcade/juris-type',
+		emoji: '⌨️',
+		tagline:
+			'Drill verbatim Philippine codals & Latin spelling traps in a Monkeytype-style trainer with 3-level Ghost Mode recall and a Paste-Any-Provision sandbox!',
+		genreTags: ['Typing', 'Codal Recall', 'WPM'],
+		status: 'playable',
+		accentColor: '#A560E8',
+		accentDarkColor: '#8442C2',
+		ctaLabel: 'Play Juris Type',
+		previewKind: 'juris-type',
+		statLoaderKey: JURIS_TYPE_STATS_KEY
 	}
 ] as const;
 
@@ -222,4 +244,70 @@ export function recordJurisClashResult(result: {
 	}
 
 	return { stats: next, newlyUnlockedBosses };
+}
+
+export function loadJurisTypeStats(): JurisTypeStats {
+	if (typeof localStorage === 'undefined') return { ...DEFAULT_TYPE_STATS };
+	try {
+		const raw = localStorage.getItem(JURIS_TYPE_STATS_KEY);
+		if (!raw) return { ...DEFAULT_TYPE_STATS };
+		const parsed = JSON.parse(raw) as Partial<JurisTypeStats>;
+		return {
+			bestWpm:
+				typeof parsed.bestWpm === 'number' && Number.isFinite(parsed.bestWpm) && parsed.bestWpm > 0
+					? Math.round(parsed.bestWpm)
+					: 0,
+			bestAccuracy:
+				typeof parsed.bestAccuracy === 'number' && Number.isFinite(parsed.bestAccuracy)
+					? Math.max(0, Math.min(100, Math.round(parsed.bestAccuracy)))
+					: 0,
+			provisionsCompleted:
+				typeof parsed.provisionsCompleted === 'number' &&
+				Number.isFinite(parsed.provisionsCompleted) &&
+				parsed.provisionsCompleted > 0
+					? Math.floor(parsed.provisionsCompleted)
+					: 0,
+			totalWordsTyped:
+				typeof parsed.totalWordsTyped === 'number' &&
+				Number.isFinite(parsed.totalWordsTyped) &&
+				parsed.totalWordsTyped > 0
+					? Math.floor(parsed.totalWordsTyped)
+					: 0
+		};
+	} catch {
+		return { ...DEFAULT_TYPE_STATS };
+	}
+}
+
+export function recordJurisTypeResult(result: {
+	wpm: number;
+	accuracyPct: number;
+	wordsTyped: number;
+}): { stats: JurisTypeStats; isNewBestWpm: boolean } {
+	const current = loadJurisTypeStats();
+	const safeWpm = Number.isFinite(result.wpm) && result.wpm > 0 ? Math.round(result.wpm) : 0;
+	const safeAcc = Number.isFinite(result.accuracyPct)
+		? Math.max(0, Math.min(100, Math.round(result.accuracyPct)))
+		: 0;
+	const safeWords =
+		Number.isFinite(result.wordsTyped) && result.wordsTyped > 0 ? Math.floor(result.wordsTyped) : 0;
+
+	const isNewBestWpm = safeWpm > 0 && safeWpm > current.bestWpm;
+
+	const next: JurisTypeStats = {
+		bestWpm: Math.max(current.bestWpm, safeWpm),
+		bestAccuracy: Math.max(current.bestAccuracy, safeAcc),
+		provisionsCompleted: current.provisionsCompleted + 1,
+		totalWordsTyped: current.totalWordsTyped + safeWords
+	};
+
+	if (typeof localStorage !== 'undefined') {
+		try {
+			localStorage.setItem(JURIS_TYPE_STATS_KEY, JSON.stringify(next));
+		} catch {
+			// Ignore private mode / storage quota errors
+		}
+	}
+
+	return { stats: next, isNewBestWpm };
 }

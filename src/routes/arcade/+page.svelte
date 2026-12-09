@@ -1,5 +1,14 @@
 <script lang="ts">
-	import { ArrowRight, CheckCircle2, Gamepad2, Lock, Sparkles, Swords, Trophy } from '@lucide/svelte';
+	import {
+		ArrowRight,
+		CheckCircle2,
+		Gamepad2,
+		Keyboard,
+		Lock,
+		Sparkles,
+		Swords,
+		Trophy
+	} from '@lucide/svelte';
 	import Breadcrumbs from '$lib/components/common/Breadcrumbs.svelte';
 	import PixelSprite from '$lib/components/arcade/PixelSprite.svelte';
 	import {
@@ -7,9 +16,11 @@
 		TOTAL_CLASH_BOSSES,
 		loadJurisClashStats,
 		loadJurisRunStats,
+		loadJurisTypeStats,
 		type ArcadeGameConfig,
 		type JurisClashStats,
-		type JurisRunStats
+		type JurisRunStats,
+		type JurisTypeStats
 	} from '$lib/config/arcadeGames';
 	import { ACTIVE_SEMESTER, getSemesterMeta } from '$lib/config/semesters';
 	import { getEffectiveArcadeMcqSemester } from '$lib/arcadeMcqs';
@@ -17,7 +28,8 @@
 		ARCADE_CABINET_SPRITE,
 		BOSS_SPRITES,
 		CROSSED_GAVELS_SPRITE,
-		JURIS_RUN_1
+		JURIS_RUN_1,
+		KEYBOARD_CODAL_SPRITE
 	} from '$lib/arcadeSprites';
 	import { getEffectiveArcadeBosses, getEffectiveArcadeTerms } from '$lib/data/arcadeTerms';
 	import { customDecksStore } from '$lib/localMockDecks';
@@ -25,11 +37,13 @@
 
 	let runStats = $state<JurisRunStats>(loadJurisRunStats());
 	let clashStats = $state<JurisClashStats>(loadJurisClashStats());
+	let typeStats = $state<JurisTypeStats>(loadJurisTypeStats());
 
 	$effect(() => {
 		// Refresh live stats whenever the lobby mounts or becomes active via back navigation
 		runStats = loadJurisRunStats();
 		clashStats = loadJurisClashStats();
+		typeStats = loadJurisTypeStats();
 	});
 
 	const effectiveTerms = getEffectiveArcadeTerms();
@@ -181,6 +195,30 @@
 								class="transition-transform duration-200 group-hover:-translate-x-1"
 							/>
 						</div>
+					{:else if game.previewKind === 'juris-type'}
+						<div class="relative z-10 flex items-end gap-4 pb-1">
+							<PixelSprite
+								matrix={JURIS_RUN_1}
+								scale={3}
+								class="transition-transform duration-200 group-hover:translate-x-1"
+							/>
+							<div
+								class="mb-4 rounded-xl border-2 border-[#8442C2]/40 bg-[#F3E8FF]/90 p-1.5 shadow-xs dark:border-[#CE82FF]/45 dark:bg-[#CE82FF]/20"
+							>
+								<PixelSprite
+									matrix={KEYBOARD_CODAL_SPRITE}
+									scale={2}
+									inkOverride="#8442C2"
+									midOverride="#CE82FF"
+								/>
+							</div>
+							<PixelSprite
+								matrix={BOSS_SPRITES.stoney[0]}
+								scale={3}
+								flipX={true}
+								class="transition-transform duration-200 group-hover:-translate-x-1"
+							/>
+						</div>
 					{:else}
 						<div class="relative z-10 flex flex-col items-center gap-1.5 opacity-80">
 							<PixelSprite matrix={ARCADE_CABINET_SPRITE} scale={4} />
@@ -260,6 +298,22 @@
 								<span class="inline-flex items-center gap-1 font-mono text-[0.74rem] font-black">
 									<Trophy class="size-3.5 shrink-0 text-[#E5A000] dark:text-[#FFD633]" strokeWidth={2.5} />
 									Bosses {clashStats.bossesDefeated.length}/{TOTAL_CLASH_BOSSES}
+								</span>
+							</div>
+						{:else if game.statLoaderKey === 'juris_type_stats'}
+							<div
+								class="flex flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-[#8442C2]/40 bg-[#F3E8FF]/85 px-3.5 py-2 text-xs font-extrabold text-[#8930C9] tabular-nums dark:border-[#CE82FF]/40 dark:bg-[#CE82FF]/15 dark:text-[#DDA6FF]"
+							>
+								<span class="inline-flex items-center gap-1.5 uppercase">
+									<Keyboard class="size-3.5 shrink-0" strokeWidth={2.5} /> Best WPM
+								</span>
+								<span class="font-mono text-sm font-black">
+									{typeStats.bestWpm} WPM
+									{#if typeStats.provisionsCompleted > 0}
+										<span class="ml-1 font-sans text-[0.7rem] font-extrabold opacity-80">
+											· {typeStats.provisionsCompleted} {typeStats.provisionsCompleted === 1 ? 'run' : 'runs'}
+										</span>
+									{/if}
 								</span>
 							</div>
 						{:else}
